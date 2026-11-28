@@ -220,7 +220,7 @@ fieldset.details legend { font-family: var(--f-display); font-weight: 700; font-
 details.data { border: 1px solid var(--rule); border-radius: var(--r); }
 details.data summary { cursor: pointer; padding: 12px 16px; font-family: var(--f-display); font-weight: 700; font-size: 16px; }
 details.data .inner { padding: 0 16px 16px; display: grid; gap: 16px; }
-.tbl { overflow-x: auto; }
+.tbl { overflow-x: auto; position: relative; }   /* positioned, so screen-reader-only text inside a wide table stays in its scroll box */
 table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 th { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
@@ -233,6 +233,36 @@ tr.bad td { color: var(--fail); font-weight: 700; }
 .thcmark { color: var(--accent); font-family: var(--f-mono); }
 
 .foot-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- My COAs ---------- */
+.btn.small { padding: 4px 10px; font-size: 12.5px; min-height: 28px; }
+.library { display: grid; gap: 12px; min-width: 0; }
+.libbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.libbar input[type="search"] { flex: 1 1 220px; min-width: 0; background: var(--tint); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r); padding: 9px 12px; min-height: 40px; font: inherit; }
+.libbar select { min-height: 40px; background: var(--tint); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r); padding: 6px 10px; font: inherit; max-width: 100%; }
+.libbar input:focus, .libbar select:focus-visible, .libtable textarea:focus, .libtable select:focus-visible { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.libtable td { vertical-align: top; padding-top: 10px; padding-bottom: 10px; }
+.libtable .sub, .libcmp .sub { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; font-weight: 400; }
+/* the product (or measure) column stays in view while a wide table scrolls sideways */
+.libtable .libname, .libcmp .libname { position: sticky; left: 0; z-index: 1; background: var(--sheet); white-space: normal; min-width: 150px; max-width: 210px; text-align: left; text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; color: var(--ink); box-shadow: 1px 0 0 var(--rule); padding-right: 10px; }
+.libtable thead .libname { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.libtable tbody .libname { font-weight: 400; }
+.libpickwrap { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.libpickwrap input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.libwrap { white-space: normal; min-width: 110px; max-width: 170px; }
+.libtable textarea { width: 180px; min-height: 48px; resize: vertical; background: var(--tint); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; }
+.libtable select { min-height: 32px; background: var(--tint); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; font-size: 13px; }
+.libact { display: flex; gap: 6px; }
+.sortbtn { background: none; border: 0; padding: 4px 0; min-height: 24px; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.sortbtn:hover { color: var(--ink); }
+.sortbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+th[aria-sort="ascending"] .sortbtn, th[aria-sort="descending"] .sortbtn { color: var(--ink); }
+.libcmp { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; background: var(--sheet); min-width: 0; }
+.lib-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.lib-head h3 { margin: 0; font-size: 17px; }
+.libcmp tbody th { font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); font-weight: 600; }
+.libcmp tr.libgroup th { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding-top: 14px; }
+#libMsg:empty { display: none; }
 .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
 
 /* notes */

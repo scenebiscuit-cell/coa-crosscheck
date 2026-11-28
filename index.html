@@ -9,14 +9,14 @@
 <meta property="og:title" content="COA Crosscheck">
 <meta property="og:description" content="Check a cannabis COA against state rules, with a citation for every finding.">
 <meta property="og:image" content="docs/screenshot-desktop.png">
-<link rel="icon" href="favicon.svg?v=2026-11-03b" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png?v=2026-11-03b" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-11-03b">
+<link rel="icon" href="favicon.svg?v=2026-11-28b" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=2026-11-28b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-11-28b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=2026-11-03b">
-<link rel="stylesheet" href="src/retro.css?v=2026-11-03b">
+<link rel="stylesheet" href="src/styles.css?v=2026-11-28b">
+<link rel="stylesheet" href="src/retro.css?v=2026-11-28b">
 </head>
 <body>
 <a class="skip" href="#report">Skip to the report</a>
@@ -99,7 +99,7 @@
 
 <nav class="secnav" aria-label="Page sections">
   <div class="secnav-in gutter">
-    <div class="secnav-links"><a href="#check">Check</a><a href="#report">Report</a><a href="#rulebook">Rulebook</a><a href="#method">Method</a></div>
+    <div class="secnav-links"><a href="#check">Check</a><a href="#report">Report</a><a href="#library">My COAs</a><a href="#rulebook">Rulebook</a><a href="#method">Method</a></div>
     <span id="crewMini"></span>
     <span class="secnav-rule" id="navRule"></span>
     <button type="button" class="themebtn" id="themeBtn" aria-label="Color theme: match system"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><span id="themeLbl">System</span></button>
@@ -197,6 +197,25 @@
     </section>
   </div>
 
+  <!-- MY COAS: saved in this browser only -->
+  <section class="panel library" aria-labelledby="lib-h" id="library">
+    <div class="panel-head"><h2 id="lib-h">My COAs</h2><span class="lstate" id="libCount">0 saved</span></div>
+    <p class="fetchnote">Save any checked COA to compare products you've tried, with your own notes and rating. They're saved only in this browser on this device, and nothing is sent anywhere. Clearing your browser's site data deletes them, so use <b>Back up</b> now and then.</p>
+    <div class="libbar">
+      <label class="sr" for="libSearch">Search saved COAs</label>
+      <input id="libSearch" type="search" autocomplete="off" placeholder="Search product, lab, notes, or terpene">
+      <label class="sr" for="libType">Product type</label>
+      <select id="libType"><option value="">All types</option></select>
+      <button type="button" class="btn" id="libCompare" disabled>Compare (0)</button>
+      <button type="button" class="btn" id="libCsv">Export spreadsheet</button>
+      <button type="button" class="btn" id="libBackup">Back up</button>
+      <button type="button" class="btn" id="libRestoreBtn">Restore</button><input type="file" id="libRestore" class="sr" tabindex="-1" aria-hidden="true" accept=".json,application/json">
+    </div>
+    <div class="tbl" id="libTable"></div>
+    <div id="libCompareOut"></div>
+    <p class="status" id="libMsg" role="status" aria-live="polite"></p>
+  </section>
+
 
   <section class="panel rulebook" id="rulebook" aria-label="Rules for the selected state"></section>
 
@@ -227,12 +246,12 @@
   </footer>
 </main>
 
-<script src="src/header-art.js?v=2026-11-03b"></script>
-<script src="src/core.js?v=2026-11-03b"></script>
-<script src="src/rules.js?v=2026-11-03b"></script>
-<script src="src/glossary.js?v=2026-11-03b"></script>
-<script src="src/samples.js?v=2026-11-03b"></script>
-<script src="embed/coa-card.js?v=2026-11-03b"></script>
-<script src="src/app.js?v=2026-11-03b"></script>
+<script src="src/header-art.js?v=2026-11-28b"></script>
+<script src="src/core.js?v=2026-11-28b"></script>
+<script src="src/rules.js?v=2026-11-28b"></script>
+<script src="src/glossary.js?v=2026-11-28b"></script>
+<script src="src/samples.js?v=2026-11-28b"></script>
+<script src="embed/coa-card.js?v=2026-11-28b"></script>
+<script src="src/app.js?v=2026-11-28b"></script>
 </body>
 </html>
