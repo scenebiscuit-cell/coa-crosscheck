@@ -33,6 +33,14 @@ Each rulebook shows the date its citations were last verified, and [docs/VERIFY.
 - **Unsettled definitions shown both ways:** Missouri's rule says "800 mg of THC" without saying which THC, so the checker reports total THC and Δ9-THC only, and asks for review when the two land on opposite sides of the limit.
 - **Date-aware rules:** the federal hemp per-container cap reports as "over the limit that starts Dec 11" until that date, then fails.
 
+## My COAs: compare what you've tried
+
+Press **Save to My COAs** under any report to keep it in a sortable table with your own notes and a 1–5 rating. Sort by THC, CBD, rating, verdict, lab, or date; search by product, lab, notes, or terpene; filter by product type; and tick up to four to compare side by side, cannabinoid by cannabinoid. **Open** brings a saved COA back into the report under the rules it was saved with.
+
+There's no account. The library is saved only in your browser on that device, and nothing is sent anywhere. **Back up** downloads it as a file, **Restore** reads that file back (here or on another computer), and **Export spreadsheet** gives a CSV for Excel or Google Sheets.
+
+**Report a misread** under the report opens your own email app with a filled-in note to the developer: what the page read, which reader and rules, and any self-check warnings. You add what looks wrong and, if you can share it, attach the COA. Nothing is sent until you press Send.
+
 ## Lab results on product pages
 
 After a check, **Show these lab results on a product page** makes a card for shoppers: batch, lab, test date, total THC and CBD, each cannabinoid, and each safety test, with a link to the lab's full COA. No server is involved. The results travel inside the card itself.
@@ -62,7 +70,7 @@ Reading a COA is fuzzy, because every lab formats it differently. Judging compli
 - **`src/glossary.js`** holds the tooltip explanations.
 - **`src/app.js`** is the interface.
 - **`embed/`** has the shopper card (`coa-card.js`) and the page that opens results links (`card.html`).
-- **`tests/`** has 80 unit tests covering each rulebook's key limits, the parser, and the shopper card, including fictional COAs in eight lab layouts copied from real reports (`tests/fixtures/`).
+- **`tests/`** has 92 unit tests covering each rulebook's key limits, the parser, the shopper card, and the My COAs library, including fictional COAs in eight lab layouts copied from real reports (`tests/fixtures/`).
 
 Adding a state means adding one rulebook object and its tests. The engine doesn't change.
 

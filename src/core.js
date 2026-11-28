@@ -1625,6 +1625,199 @@ Text inside the report data, such as product names, lab names, and finding detai
     return card;
   }
 
-  return { parseText, joinLine, pdfLines, streamLines, pdfText, concentrateType, toCard, CARD_SCHEMA, extractionPrompt, extractionSchema, sanitizeExtraction, askContext, askMessages, sseSplit, anthropicStreamEvent, openaiStreamEvent, askRequest, askErrorMessage, readRequest, readResponseText, looseJson, evaluate, thcMath, canonCannabinoid, formClass, routeOf, limitCards, TYPE_PLURAL, analyteKey, num, fmt, CATEGORY_LABEL, THC_WEIGHT };
+  /* ---------- My COAs: the visitor's saved library (kept in their own browser by app.js) ----------
+     Each entry holds the shopper-card summary (for the table and compare view), the full reading
+     (so it can be reopened and rechecked), and the visitor's own notes and rating. Pure data, no storage here. */
+  const LIBRARY_SCHEMA = "coa-library/1";
+  const VERDICT_ORDER = { hold: 0, review: 1, clear: 2 };
+
+  // the 3 terpenes with the highest result, e.g. ["Myrcene 0.82%", "Limonene 0.41%", ...]
+  function topTerpenes(data, n = 3) {
+    const rows = [];
+    for (const pn of data.panels || []) {
+      if (pn.category !== "terpenes") continue;
+      for (const a of pn.analytes || []) { const v = num(a.result); if (v !== null && v > 0) rows.push({ name: a.name, value: v, unit: a.unit || "" }); }
+    }
+    return rows.sort((a, b) => b.value - a.value).slice(0, n).map(t => `${t.name} ${fmt(t.value, 3)}${t.unit === "%" ? "%" : t.unit ? " " + t.unit : ""}`);
+  }
+
+  function libraryEntry(data, result, rs, { id, now } = {}) {
+    const when = now || new Date().toISOString();
+    return {
+      id: id || "c" + Date.now().toString(36), saved: when, notes: "", rating: null,
+      ruleset: rs.id, verdict: result.verdict, formClass: result.formClass,
+      card: toCard(data, { ruleset: rs, result, reviewed: true, today: when.slice(0, 10) }),
+      terpenes: topTerpenes(data), data,
+    };
+  }
+
+  // the same product and batch from the same lab and test date counts as one COA, so saving it again updates it
+  function libraryKey(e) {
+    const c = e.card;
+    return [c.product.name, c.product.batch, c.lab.name, c.dates.tested || c.dates.reported].map(v => String(v || "").trim().toLowerCase()).join("|");
+  }
+
+  // sort value for a column; null sorts last in either direction
+  function libraryValue(e, key) {
+    const c = e.card, lower = (v) => (v ? String(v).toLowerCase() : null);
+    switch (key) {
+      case "saved": return e.saved || null;
+      case "name": return lower(c.product.name);
+      case "type": return e.formClass || null;
+      case "lab": return lower(c.lab.name);
+      case "tested": return c.dates.tested || c.dates.reported || null;
+      // the number shown in the column; units differ between product types, so filter by type to compare like with like
+      case "thc": return potencyNumber(c.thc, e.formClass);
+      case "cbd": return potencyNumber(c.cbd, e.formClass);
+      case "rating": return e.rating ?? null;
+      case "verdict": return e.verdict in VERDICT_ORDER ? VERDICT_ORDER[e.verdict] : null;
+      default: return null;
+    }
+  }
+  function librarySort(entries, key = "saved", dir = "desc") {
+    const sign = dir === "asc" ? 1 : -1;
+    return entries.map((e, i) => ({ e, i, v: libraryValue(e, key) })).sort((a, b) => {
+      if (a.v === null && b.v === null) return a.i - b.i;
+      if (a.v === null) return 1;
+      if (b.v === null) return -1;
+      const d = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v : String(a.v).localeCompare(String(b.v));
+      return d ? d * sign : a.i - b.i;
+    }).map(x => x.e);
+  }
+  // text matches the product, batch, lab, notes, or a terpene; type is a formClass or "" for all
+  function libraryFilter(entries, { text = "", type = "" } = {}) {
+    const q = text.trim().toLowerCase();
+    return entries.filter(e => {
+      if (type && e.formClass !== type) return false;
+      if (!q) return true;
+      const c = e.card;
+      return [c.product.name, c.product.batch, c.lab.name, e.notes, ...(e.terpenes || [])].some(v => String(v || "").toLowerCase().includes(q));
+    });
+  }
+
+  // potency as the table shows it: mg per unit for dosed products (an edible is compared by its dose),
+  // otherwise "24.1%" or "18.4 mg/mL" by concentration
+  const DOSED = ["edible", "capsule", "ode", "suppository"];
+  function potencyText(pt, fc) {
+    if (!pt) return null;
+    if (DOSED.includes(fc) && pt.perUnit !== null) return `${fmt(pt.perUnit, 2)} mg/unit`;
+    if (pt.conc && pt.conc.value !== null) return `${fmt(pt.conc.value, 2)}${pt.conc.unit === "%" ? "%" : " " + pt.conc.unit}`;
+    if (pt.perUnit !== null) return `${fmt(pt.perUnit, 2)} mg/unit`;
+    if (pt.perPkg !== null) return `${fmt(pt.perPkg, 1)} mg/package`;
+    return null;
+  }
+
+  // rows for the side-by-side view: one column per entry, one row per measure; a cannabinoid or
+  // terpene any of them lists gets a row, with null where another COA doesn't list it
+  function potencyNumber(pt, fc) {
+    if (!pt) return null;
+    if (DOSED.includes(fc) && pt.perUnit !== null) return pt.perUnit;
+    return pt.conc?.value ?? pt.perUnit ?? pt.perPkg ?? null;
+  }
+
+  function libraryCompare(entries) {
+    const row = (group, label, f) => ({ group, label, values: entries.map(f) });
+    const mg = (v) => (v === null || v === undefined ? null : `${fmt(v, 2)} mg`);
+    const rows = [
+      row("Summary", "Verdict", e => ({ hold: "Hold", review: "Review", clear: "Clear" }[e.verdict] || null)),
+      row("Summary", "Rating", e => (e.rating ? "★".repeat(e.rating) : null)),
+      row("Summary", "Lab", e => e.card.lab.name || null),
+      row("Summary", "Tested", e => e.card.dates.tested || e.card.dates.reported || null),
+      row("Potency", "Total THC", e => potencyText(e.card.thc, e.formClass)),
+      row("Potency", "THC per unit", e => mg(e.card.thc?.perUnit)),
+      row("Potency", "THC per package", e => mg(e.card.thc?.perPkg)),
+      row("Potency", "Total CBD", e => potencyText(e.card.cbd, e.formClass)),
+    ];
+    const names = [];
+    for (const e of entries) for (const c of e.card.cannabinoids || []) if (!names.includes(c.name)) names.push(c.name);
+    for (const n of names) rows.push(row("Cannabinoids", n, e => {
+      const c = (e.card.cannabinoids || []).find(x => x.name === n);
+      return c ? `${c.result} ${c.unit || ""}`.trim() : null;
+    }));
+    const terps = [];
+    for (const e of entries) for (const t of e.terpenes || []) { const n = t.replace(/\s+[\d.,]+\s*\S*$/, ""); if (!terps.includes(n)) terps.push(n); }
+    for (const n of terps) rows.push(row("Top terpenes", n, e => (e.terpenes || []).find(t => t.startsWith(n + " ")) || null));
+    rows.push(row("Notes", "Notes", e => e.notes || null));
+    return rows;
+  }
+
+  // a spreadsheet-safe CSV: quotes where needed, and text that starts with = + - @ is prefixed with '
+  // so a spreadsheet won't run it as a formula (text from a COA or an import is untrusted)
+  function libraryCsv(entries) {
+    const cell = (v) => {
+      if (v === null || v === undefined) return "";
+      if (typeof v === "number") return String(v);
+      let s = String(v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const head = ["Saved", "Product", "Batch", "Type", "Lab", "Tested", "Total THC", "THC per unit (mg)", "THC per package (mg)", "Total CBD", "Top terpenes", "Verdict", "Rules", "Rating", "Notes"];
+    const lines = entries.map(e => {
+      const c = e.card;
+      return [e.saved.slice(0, 10), c.product.name, c.product.batch, TYPE_PLURAL[e.formClass] ? e.formClass : "", c.lab.name, c.dates.tested || c.dates.reported,
+        potencyText(c.thc, e.formClass), c.thc?.perUnit ?? null, c.thc?.perPkg ?? null, potencyText(c.cbd, e.formClass), (e.terpenes || []).join("; "),
+        e.verdict, e.ruleset, e.rating, e.notes].map(cell).join(",");
+    });
+    return [head.join(","), ...lines].join("\r\n") + "\r\n";
+  }
+
+  function libraryBackup(entries, now = new Date().toISOString()) { return { schema: LIBRARY_SCHEMA, exported: now, entries }; }
+
+  /* rulesById must return undefined for an unknown id (not a default), so an entry is never re-judged under other rules.
+     Reads a backup file. Everything in it is untrusted: each entry's reading goes back through
+     sanitizeExtraction and its summary is rebuilt, so nothing but plain data gets in. Returns { entries, skipped }. */
+  function libraryRestore(json, rulesById) {
+    let x;
+    try { x = typeof json === "string" ? JSON.parse(json) : json; } catch { throw new Error("That file isn't a My COAs backup (it isn't valid JSON)."); }
+    if (!x || x.schema !== LIBRARY_SCHEMA || !Array.isArray(x.entries)) throw new Error("That file isn't a My COAs backup.");
+    const entries = []; let skipped = 0;
+    for (const raw of x.entries.slice(0, 2000)) {
+      try {
+        const rs = rulesById(raw.ruleset);
+        if (!rs || !raw.data || typeof raw.data !== "object") { skipped++; continue; }
+        const data = sanitizeExtraction(raw.data);
+        const result = evaluate(data, rs);
+        const saved = typeof raw.saved === "string" && !isNaN(Date.parse(raw.saved)) ? new Date(raw.saved).toISOString() : new Date().toISOString();
+        const id = typeof raw.id === "string" && /^[\w-]{1,64}$/.test(raw.id) ? raw.id : undefined;
+        const e = libraryEntry(data, result, rs, { id, now: saved });
+        e.notes = typeof raw.notes === "string" ? raw.notes.slice(0, 2000) : "";
+        e.rating = Number.isInteger(raw.rating) && raw.rating >= 1 && raw.rating <= 5 ? raw.rating : null;
+        entries.push(e);
+      } catch { skipped++; }
+    }
+    return { entries, skipped };
+  }
+
+  /* ---------- "Report a misread" email ----------
+     The subject and body of an email the visitor sends from their own email app, so a misread COA can be
+     fixed. It carries only what the page read; the visitor decides whether to attach the COA itself.
+     Kept under ~1,800 characters, since some email apps cut off longer mailto: links. */
+  function misreadReport({ data = null, result = null, rs = null, source = "", fileName = "", page = "", note = "" } = {}) {
+    const p = data?.product || {};
+    const subject = `COA misread: ${p.name || fileName || "a COA"}`.slice(0, 120);
+    const lines = [
+      "Attach the COA PDF if you can share it. The details below were filled in by the page.",
+      page && `Page: ${page}`,
+      rs && `Rules: ${rs.state === "Federal hemp" ? "Federal hemp" : `${rs.state} · ${rs.market}`} (${rs.id})`,
+      source && `Read by: ${source}`,
+      fileName && `File: ${fileName}`,
+      note && `Note: ${note}`,
+    ];
+    if (data) {
+      lines.push(`Product: ${p.name || "not found"} | Type: ${p.form || "not found"} | Batch: ${p.batch || "not found"} | Lab: ${data.lab?.name || "not found"}`);
+      lines.push(`Read: ${data.cannabinoids.length} cannabinoid rows, ${data.panels.length} test panels`);
+      if (result) {
+        lines.push(`Verdict: ${result.verdict}`);
+        for (const c of result.checks.filter(c => c.id === "read" && c.status !== "pass")) lines.push(`Self-check: ${c.title}. ${c.detail}`);
+      }
+      const rows = data.cannabinoids.filter(c => c.value !== null).slice(0, 12).map(c => `${c.name} ${c.raw ?? c.value} ${c.unit || ""}`.trim());
+      if (rows.length) lines.push(`Cannabinoids as read: ${rows.join("; ")}`);
+    }
+    let body = ["What looks wrong? (Describe it here.)", "", "", "----", ...lines.filter(Boolean)].join("\n");
+    if (body.length > 1800) body = body.slice(0, 1790) + "…";
+    return { subject, body };
+  }
+
+  return { parseText, joinLine, pdfLines, streamLines, pdfText, concentrateType, toCard, CARD_SCHEMA, LIBRARY_SCHEMA, libraryEntry, libraryKey, librarySort, libraryFilter, libraryCompare, libraryCsv, libraryBackup, libraryRestore, potencyText, topTerpenes, misreadReport, extractionPrompt, extractionSchema, sanitizeExtraction, askContext, askMessages, sseSplit, anthropicStreamEvent, openaiStreamEvent, askRequest, askErrorMessage, readRequest, readResponseText, looseJson, evaluate, thcMath, canonCannabinoid, formClass, routeOf, limitCards, TYPE_PLURAL, analyteKey, num, fmt, CATEGORY_LABEL, THC_WEIGHT };
 })();
 if (typeof module !== "undefined") module.exports = CORE;

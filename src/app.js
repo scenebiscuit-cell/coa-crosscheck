@@ -802,7 +802,17 @@
   function clearReport(msg) {
     state.data = null; state.result = null;
     $("source").textContent = "—";
-    $("reportBody").innerHTML = `<div class="empty">${esc(msg)}</div>`;
+    $("reportBody").innerHTML = `<div class="empty">${esc(msg)}<p><button type="button" class="btn small" id="reportMisread">Report a COA that won't read</button></p></div>`;
+    $("reportMisread").onclick = () => emailMisread(msg);
+  }
+
+  // Opens the visitor's own email app with a filled-in report; nothing is sent until they press Send.
+  // The address is put together here rather than written in the page, so address-harvesting bots don't find it.
+  const REPORT_TO = ["nlaxatx", "gmail.com"];
+  function emailMisread(note = "") {
+    const { subject, body } = CORE.misreadReport({ data: state.data, result: state.result, rs: state.ruleset, source: state.source || "",
+      fileName: state.fileName || state.scanFail || "", page: location.origin + location.pathname, note });
+    location.href = `mailto:${REPORT_TO.join("@")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
   function showData(d, source) {
     state.data = d; state.source = source;
@@ -870,7 +880,7 @@
           </form>
           <div class="ask-out" id="askOut" aria-live="polite"></div>
         </section>
-        <div class="foot-actions"><button type="button" class="btn" id="copy">Copy findings</button><span class="status" id="copyMsg"></span></div>
+        <div class="foot-actions"><button type="button" class="btn" id="saveLib">Save to My COAs</button><button type="button" class="btn" id="copy">Copy findings</button><button type="button" class="btn" id="reportMisread">Report a misread</button><span class="status" id="copyMsg" role="status" aria-live="polite"></span></div>
       </div>`;
   }
 
@@ -899,6 +909,8 @@
     };
     for (const id of ["f-form", "f-cat", "f-ctype", "f-size", "f-sizeu", "f-units", "f-net", "f-netu"]) $(id).addEventListener("input", upd);
     $("copy").onclick = copyFindings;
+    $("saveLib").onclick = saveToLibrary;
+    $("reportMisread").onclick = () => emailMisread();
     bindShare();
     $("askForm").addEventListener("submit", (e) => { e.preventDefault(); askQuestion(); });
     $("askWith").value = state.askWith;
@@ -1041,6 +1053,203 @@
     setTimeout(() => { $("copyMsg").textContent = ""; }, 2500);
   }
 
+  /* ---------- My COAs: a library saved in this browser only ----------
+     No account and no server: entries live in localStorage on this device. The visitor backs them up
+     with a JSON file and can restore it here or on another computer. Everything shown is set as text. */
+  const LIB_KEY = "coa.library";
+  const exactRules = (id) => RULES.SETS.find(r => r.id === id);   // RULES.byId falls back to Texas; a saved COA must keep its own rules
+  const lib = { entries: [], sort: { key: "saved", dir: "desc" }, picked: new Set(), comparing: false, undo: null };
+  try {
+    const x = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
+    if (x && x.schema === CORE.LIBRARY_SCHEMA && Array.isArray(x.entries)) lib.entries = x.entries.filter(e => e && e.id && e.card && e.data);
+  } catch { /* storage blocked or unreadable: start empty */ }
+
+  // returns false when the browser won't save (storage full, or blocked in a private window)
+  function persistLib() {
+    try { localStorage.setItem(LIB_KEY, JSON.stringify(CORE.libraryBackup(lib.entries))); return true; }
+    catch { return false; }
+  }
+  const libMsg = (text, undo) => {
+    $("libMsg").textContent = text;
+    if (undo) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = "Undo"; b.onclick = undo; $("libMsg").append(" ", b); }
+  };
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  const typeName = (fc) => (CATEGORIES.find(c => c[0] === fc) || [, "Other"])[1];
+
+  function saveToLibrary() {
+    if (!state.data || !state.result) return;
+    const e = CORE.libraryEntry(state.data, state.result, state.ruleset, { id: newId() });
+    const i = lib.entries.findIndex(x => CORE.libraryKey(x) === CORE.libraryKey(e));
+    const before = lib.entries.slice();
+    if (i >= 0) {   // the same COA again: refresh its reading and verdict, keep the visitor's notes and rating
+      Object.assign(e, { id: lib.entries[i].id, saved: lib.entries[i].saved, notes: lib.entries[i].notes, rating: lib.entries[i].rating });
+      lib.entries[i] = e;
+    } else lib.entries.unshift(e);
+    if (!persistLib()) {
+      lib.entries = before;
+      $("copyMsg").textContent = "Your browser didn't allow saving here (storage is full or blocked, as in a private window).";
+      return;
+    }
+    $("copyMsg").textContent = i >= 0 ? "Updated in My COAs." : "Saved to My COAs.";
+    setTimeout(() => { $("copyMsg").textContent = ""; }, 3000);
+    renderLib();
+  }
+
+  const COLS = [["name", "Product"], ["type", "Type"], ["lab", "Lab"], ["tested", "Tested"], ["thc", "Total THC"], ["cbd", "Total CBD"],
+    [null, "Top terpenes"], ["verdict", "Verdict"], ["rating", "Rating"], [null, "Notes"]];
+  const VERDICT_PILL = { hold: ["fail", "Hold"], review: ["warn", "Review"], clear: ["pass", "Clear"] };
+
+  function renderLib() {
+    const n = lib.entries.length;
+    $("libCount").textContent = `${n} saved`;
+    $("libCount").dataset.on = n ? "1" : "";
+    for (const id of [...lib.picked]) if (!lib.entries.some(e => e.id === id)) lib.picked.delete(id);
+    const types = [...new Set(lib.entries.map(e => e.formClass))];
+    const cur = $("libType").value;
+    $("libType").innerHTML = `<option value="">All types</option>` + types.map(t => `<option value="${esc(t)}">${esc(typeName(t))}</option>`).join("");
+    $("libType").value = types.includes(cur) ? cur : "";
+    for (const id of ["libSearch", "libType", "libCsv", "libBackup"]) $(id).disabled = !n;
+    $("libCompare").textContent = `Compare (${lib.picked.size})`;
+    $("libCompare").disabled = lib.picked.size < 2;
+
+    if (!n) {
+      $("libTable").innerHTML = `<div class="empty">No saved COAs yet. Check a COA, then press <b>Save to My COAs</b> under the report.</div>`;
+      $("libCompareOut").innerHTML = ""; lib.comparing = false;
+      return;
+    }
+    const shown = CORE.librarySort(CORE.libraryFilter(lib.entries, { text: $("libSearch").value, type: $("libType").value }), lib.sort.key, lib.sort.dir);
+    const th = ([k, label]) => {
+      if (!k) return `<th scope="col">${label}</th>`;
+      const on = lib.sort.key === k, sort = on ? (lib.sort.dir === "asc" ? "ascending" : "descending") : "none";
+      return `<th scope="col" aria-sort="${sort}"><button type="button" class="sortbtn" data-sort="${k}">${label}<span aria-hidden="true">${on ? (lib.sort.dir === "asc" ? " ▲" : " ▼") : ""}</span></button></th>`;
+    };
+    const rows = shown.map(e => {
+      const c = e.card, name = c.product.name || "Unnamed product", v = VERDICT_PILL[e.verdict] || ["info", e.verdict];
+      const rules = RULES.SETS.find(r => r.id === e.ruleset);
+      return `<tr data-id="${esc(e.id)}">
+        <th scope="row" class="libname"><label class="libpickwrap"><input type="checkbox" class="libpick" ${lib.picked.has(e.id) ? "checked" : ""} aria-label="Compare ${esc(name)}"><b>${esc(name)}</b></label>${c.product.batch ? `<span class="sub">Batch ${esc(c.product.batch)}</span>` : ""}<span class="sub">Saved ${esc(e.saved.slice(0, 10))}</span></th>
+        <td>${esc(typeName(e.formClass))}</td>
+        <td class="libwrap">${esc(c.lab.name || "—")}</td>
+        <td>${esc(c.dates.tested || c.dates.reported || "—")}</td>
+        <td class="num">${esc(CORE.potencyText(c.thc, e.formClass) || "—")}</td>
+        <td class="num">${esc(CORE.potencyText(c.cbd, e.formClass) || "—")}</td>
+        <td class="libwrap">${esc((e.terpenes || []).join(", ") || "—")}</td>
+        <td><span class="pill ${v[0]}">${esc(v[1])}</span><span class="sub">${esc(rules ? (rules.state === "Federal hemp" ? "Federal hemp" : `${rules.state} · ${rules.market}`) : e.ruleset)}</span></td>
+        <td><select class="librate" aria-label="Rating for ${esc(name)}"><option value="">—</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${e.rating === i ? "selected" : ""}>${"★".repeat(i)}</option>`).join("")}</select></td>
+        <td><textarea class="libnote" rows="2" maxlength="2000" aria-label="Notes for ${esc(name)}" placeholder="How was it?">${esc(e.notes || "")}</textarea></td>
+        <td class="libact"><button type="button" class="btn small libopen">Open</button><button type="button" class="btn small libdel">Delete</button></td>
+      </tr>`;
+    }).join("");
+    $("libTable").innerHTML = shown.length
+      ? `<table class="libtable"><caption class="sr">Saved COAs. Column buttons sort the table.</caption><thead><tr>${COLS.map((c, i) => i ? th(c) : th(c).replace("<th ", '<th class="libname" ')).join("")}<th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<div class="empty">No saved COAs match.</div>`;
+    if (lib.comparing) renderCompare();
+  }
+
+  function renderCompare() {
+    const es = lib.entries.filter(e => lib.picked.has(e.id));
+    if (es.length < 2) { $("libCompareOut").innerHTML = ""; lib.comparing = false; return; }
+    lib.comparing = true;
+    const rows = CORE.libraryCompare(es);
+    let group = null, body = "";
+    const numeric = ["Potency", "Cannabinoids", "Top terpenes"];
+    for (const r of rows) {
+      if (r.group !== group) { group = r.group; body += `<tr class="libgroup"><th scope="rowgroup" colspan="${es.length + 1}">${esc(group)}</th></tr>`; }
+      body += `<tr><th scope="row" class="libname">${esc(r.label)}</th>${r.values.map(v => `<td class="${numeric.includes(r.group) ? "num" : "libwrap"}">${esc(v ?? "—")}</td>`).join("")}</tr>`;
+    }
+    $("libCompareOut").innerHTML = `<div class="libcmp"><div class="lib-head"><h3 id="cmp-h">Comparing ${es.length} COAs</h3><button type="button" class="btn small" id="libCmpClose">Close</button></div>
+      <div class="tbl"><table aria-labelledby="cmp-h"><thead><tr><th scope="col" class="libname"><span class="sr">Measure</span></th>${es.map(e => `<th scope="col" class="libwrap">${esc(e.card.product.name || "Unnamed product")}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
+      <p class="fetchnote">A dash means that COA doesn't list it. Units follow each COA, so compare like product types.</p></div>`;
+    $("libCmpClose").onclick = () => { lib.comparing = false; $("libCompareOut").innerHTML = ""; $("libCompare").focus(); };
+  }
+
+  // one listener for the whole table, since rows are redrawn on every sort
+  const entryOf = (el) => lib.entries.find(e => e.id === el.closest("tr")?.dataset.id);
+  let noteTimer = null;
+  $("libTable").addEventListener("click", (ev) => {
+    const sortBtn = ev.target.closest(".sortbtn");
+    if (sortBtn) {
+      const k = sortBtn.dataset.sort;
+      lib.sort = { key: k, dir: lib.sort.key === k && lib.sort.dir === "desc" ? "asc" : lib.sort.key === k ? "desc" : (["name", "type", "lab"].includes(k) ? "asc" : "desc") };
+      renderLib();
+      document.querySelector(`.sortbtn[data-sort="${k}"]`)?.focus();
+      return;
+    }
+    const e = entryOf(ev.target); if (!e) return;
+    if (ev.target.closest(".libopen")) {
+      const rs = exactRules(e.ruleset) || state.ruleset;
+      state.ruleset = rs; sel.value = rs.id;
+      $("coa").value = ""; state.sampleId = null; state.sampleText = null; state.chosen = true;
+      renderRuleset();
+      showData(JSON.parse(JSON.stringify(e.data)), `From My COAs, saved ${e.saved.slice(0, 10)}`);
+      $("report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    } else if (ev.target.closest(".libdel")) {
+      const at = lib.entries.indexOf(e);
+      lib.entries.splice(at, 1); lib.picked.delete(e.id); persistLib(); renderLib();
+      libMsg(`Deleted ${e.card.product.name || "the COA"}.`, () => { lib.entries.splice(at, 0, e); persistLib(); renderLib(); libMsg("Restored."); });
+      $("libSearch").focus();
+    }
+  });
+  $("libTable").addEventListener("change", (ev) => {
+    const e = entryOf(ev.target); if (!e) return;
+    if (ev.target.classList.contains("libpick")) {
+      if (ev.target.checked && lib.picked.size >= 4) { ev.target.checked = false; libMsg("Compare up to 4 COAs at a time."); return; }
+      ev.target.checked ? lib.picked.add(e.id) : lib.picked.delete(e.id);
+      $("libCompare").textContent = `Compare (${lib.picked.size})`; $("libCompare").disabled = lib.picked.size < 2;
+      if (lib.comparing) renderCompare();
+    } else if (ev.target.classList.contains("librate")) {
+      e.rating = ev.target.value ? Number(ev.target.value) : null;
+      libMsg(persistLib() ? "Rating saved." : "Your browser didn't allow saving here.");
+      if (lib.comparing) renderCompare();
+    }
+  });
+  // notes save as you type, a moment after you stop
+  $("libTable").addEventListener("input", (ev) => {
+    if (!ev.target.classList.contains("libnote")) return;
+    const e = entryOf(ev.target); if (!e) return;
+    e.notes = ev.target.value.slice(0, 2000);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => libMsg(persistLib() ? "Notes saved." : "Your browser didn't allow saving here."), 500);
+  });
+  $("libSearch").addEventListener("input", renderLib);
+  $("libType").onchange = renderLib;
+  $("libCompare").onclick = () => { renderCompare(); $("libCompareOut").scrollIntoView({ block: "nearest" }); };
+
+  function downloadFile(name, text, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+  $("libCsv").onclick = () => {
+    const shown = CORE.librarySort(CORE.libraryFilter(lib.entries, { text: $("libSearch").value, type: $("libType").value }), lib.sort.key, lib.sort.dir);
+    downloadFile(`my-coas-${today()}.csv`, "\ufeff" + CORE.libraryCsv(shown), "text/csv");   // the BOM lets Excel read Δ and ★ correctly
+    libMsg(`Exported ${shown.length} COA${shown.length === 1 ? "" : "s"} as a spreadsheet.`);
+  };
+  $("libBackup").onclick = () => {
+    downloadFile(`my-coas-backup-${today()}.json`, JSON.stringify(CORE.libraryBackup(lib.entries), null, 1), "application/json");
+    libMsg(`Backed up ${lib.entries.length} COA${lib.entries.length === 1 ? "" : "s"}. Keep the file somewhere safe; Restore reads it back.`);
+  };
+  $("libRestoreBtn").onclick = () => $("libRestore").click();
+  $("libRestore").onchange = async () => {
+    const f = $("libRestore").files[0]; $("libRestore").value = "";
+    if (!f) return;
+    if (f.size > 20e6) { libMsg("That file is too large to be a My COAs backup."); return; }
+    try {
+      const r = CORE.libraryRestore(await f.text(), exactRules);
+      const keys = new Set(lib.entries.map(CORE.libraryKey)), ids = new Set(lib.entries.map(e => e.id));
+      const fresh = r.entries.filter(e => !ids.has(e.id) && !keys.has(CORE.libraryKey(e)));
+      const before = lib.entries.slice();
+      lib.entries = [...fresh, ...lib.entries];
+      if (!persistLib()) { lib.entries = before; libMsg("Your browser didn't allow saving here (storage is full or blocked)."); return; }
+      renderLib();
+      const dup = r.entries.length - fresh.length;
+      libMsg(`Restored ${fresh.length} COA${fresh.length === 1 ? "" : "s"}.${dup ? ` ${dup} ${dup === 1 ? "was" : "were"} already saved.` : ""}${r.skipped ? ` ${r.skipped} couldn't be read.` : ""}`);
+    } catch (e) { libMsg(e.message); }
+  };
+
   renderRuleset();
   loadSample("gummy");
+  renderLib();
 })();
