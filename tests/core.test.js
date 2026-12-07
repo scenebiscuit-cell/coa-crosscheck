@@ -64,6 +64,13 @@ test("CA counts THC + THCA only; Δ8 is flagged separately", () => {
   const r = evalData(data, "CA-AU");
   assert.equal(r.math.perUnit, 7.5);
   assert.equal(check(r, "phyto").status, "warn");
+  // a size, count, or net weight of zero or less is not a size: no dose may be worked out from it
+  for (const bad of [-5, 0]) {
+    const m = CORE.thcMath({ ...data, product: { ...data.product, unit_size: bad, units_per_package: bad, net_content: bad, net_content_unit: "g" } });
+    assert.equal(m.perUnit, null);
+    assert.equal(m.perPkg, null);
+    assert.match(m.problem, /more than zero/);
+  }
 });
 
 /* ---------- Colorado ---------- */
