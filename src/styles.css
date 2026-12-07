@@ -477,3 +477,16 @@ details.share .inner { gap: 14px; }
 .band-art.crew-mini.corner { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 52px; height: 52px;
   filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
 @media (prefers-reduced-motion: reduce) { .band-art.crew-mini { transition: opacity .2s linear; transform: none; } }
+
+/* layout: on wide screens the input panel follows the report down the page,
+   so the samples, the COA text and the Check button stay beside a long report.
+   It is taller than most windows, so it holds by its bottom edge, not its top. */
+@media (min-width: 921px) {
+  .grid > .panel:first-child { position: sticky; bottom: 16px; align-self: end; }
+}
+/* rulebook: the cards after the first two share the row evenly, whatever their number (no empty cell) */
+@media (min-width: 1000px) {
+  .rb-grid > section:nth-child(3):last-child { grid-column: span 6; }
+  .rb-grid > section:nth-child(3):nth-last-child(2), .rb-grid > section:nth-child(3):nth-last-child(2) ~ section,
+  .rb-grid > section:nth-child(3):nth-last-child(4), .rb-grid > section:nth-child(3):nth-last-child(4) ~ section { grid-column: span 3; }
+}
