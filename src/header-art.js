@@ -1,4 +1,5 @@
-/* Header art: three trichomes (clear, milky, amber) that watch the pointer, blink, and react to the verdict.
+/* Header art: a micrograph of three trichomes (clear, milky, amber) that watch the pointer, blink, and react to
+   the verdict. They stay deadpan: two small dark eyes, and only the eyelids and the microscope's light change.
    Decorative only: hidden from screen readers, no focus stops, and no idle motion when the visitor
    prefers reduced motion. Exposes window.HeaderArt.mood("clear" | "review" | "hold" | "idle")
    and window.HeaderArt.hat(kind | false), which dresses the tall clear trichome for the state:
@@ -77,26 +78,14 @@
   const NS_ = "http://www.w3.org/2000/svg";
   const defs = svg.querySelector("defs") || svg.insertBefore(document.createElementNS(NS_, "defs"), svg.firstChild);
   const lids = [...root.querySelectorAll(".tri.fg .eye")].map((g, i) => {
-    const sc = g.querySelector(".sclera"), x = +sc.getAttribute("cx"), y = +sc.getAttribute("cy"), r = +sc.getAttribute("r");
+    const x = +g.dataset.x, y = +g.dataset.y, r = +g.dataset.r;
     const side = g.classList.contains("l") ? 1 : -1;     // +1: left eye, its inner corner is on the right
     const clip = document.createElementNS(NS_, "clipPath"), shape = document.createElementNS(NS_, "path");
     clip.id = "lidclip-" + i; clip.append(shape); defs.append(clip);
     g.querySelector(".open").setAttribute("clip-path", `url(#${clip.id})`);
     const line = document.createElementNS(NS_, "path");
-    line.setAttribute("class", "lid"); line.setAttribute("stroke-width", (r * 0.42).toFixed(2)); g.append(line);
-    // one tear under each trichome's left eye, at its outer corner; CSS shows it only for Hold
-    if (side > 0) {
-      const tear = document.createElementNS(NS_, "path"), tx = x - r * 0.55, ty = y + r * 1.45, s = r * 0.5;
-      tear.setAttribute("class", "tear");
-      tear.setAttribute("d", `M${tx} ${ty - s * 1.5} Q${tx + s * 1.05} ${ty - s * 0.1} ${tx} ${ty + s} Q${tx - s * 1.05} ${ty - s * 0.1} ${tx} ${ty - s * 1.5}Z`);
-      g.append(tear);
-    }
-    // a rosy cheek under each eye's outer corner; CSS shows it only for Clear
-    const blush = document.createElementNS(NS_, "ellipse");
-    blush.setAttribute("class", "blush");
-    blush.setAttribute("cx", (x - side * r * 0.45).toFixed(2)); blush.setAttribute("cy", (y + r * 1.35).toFixed(2));
-    blush.setAttribute("rx", (r * 0.75).toFixed(2)); blush.setAttribute("ry", (r * 0.42).toFixed(2));
-    g.parentNode.insertBefore(blush, g);
+    line.setAttribute("class", "lid"); line.setAttribute("stroke-width", (r * 0.42).toFixed(2));
+    g.querySelector(".pupil").append(line);              // inside the moving group, so the lid travels with the eye
     return { x, y, r, side, shape, line };
   });
   function setLids(kind) {
@@ -111,6 +100,13 @@
         l.line.setAttribute("d", `M${x1} ${y1.toFixed(2)} ${arc}`);
         continue;
       }
+      if (kind === "rest") {
+        // unimpressed: a level lid just over the pupil
+        const top = (y - r * 0.42).toFixed(2);
+        l.shape.setAttribute("d", `M${x - w} ${top} H${x + w} V${y + r * 2} H${x - w} Z`);
+        l.line.setAttribute("d", `M${x - w} ${top} H${x + w}`);
+        continue;
+      }
       if (kind !== "squint") { l.shape.setAttribute("d", `M${x - w * 2} ${y - w * 2}h${w * 4}v${w * 4}h${-w * 4}Z`); l.line.removeAttribute("d"); continue; }
       // the lid sits a little above centre and slopes down toward the nose: a narrow, skeptical look
       const yo = y - r * 0.32 - side * r * 0.16, yi = y - r * 0.32 + side * r * 0.16;
@@ -121,37 +117,15 @@
     }
   }
 
-  /* ---------- sparkles around each head for Clear ---------- */
-  const STAR = (x, y, s) => `M${x} ${y - s} Q${x + s * .18} ${y - s * .18} ${x + s} ${y} Q${x + s * .18} ${y + s * .18} ${x} ${y + s} Q${x - s * .18} ${y + s * .18} ${x - s} ${y} Q${x - s * .18} ${y - s * .18} ${x} ${y - s}Z`;
-  for (const t of tris) {
-    const x = +t.dataset.hx, y = +t.dataset.hy, r = +t.dataset.hr;
-    [[1.08, -0.62, 0.3], [-1.12, -0.2, 0.22], [0.98, 0.42, 0.17]].forEach(([dx, dy, s], i) => {
-      const p = document.createElementNS(NS_, "path");
-      p.setAttribute("class", "spark"); p.style.animationDelay = (i * 0.25) + "s";
-      p.setAttribute("d", STAR(x + dx * r, y + dy * r, s * r));
-      t.querySelector(".head").append(p);
-    });
-  }
-
   /* ---------- mood follows the verdict ---------- */
-  // mouths are drawn relative to each trichome's own size
-  const MOUTH = {
-    idle:   (x, y, r) => `M${x - r * .16} ${y} Q${x} ${y + r * .12} ${x + r * .16} ${y}`,
-    clear:  (x, y, r) => `M${x - r * .24} ${y - r * .03} Q${x} ${y + r * .26} ${x + r * .24} ${y - r * .03}`,
-    review: (x, y, r) => `M${x - r * .15} ${y + r * .05} L${x + r * .15} ${y + r * .02}`,
-    hold:   (x, y, r) => `M${x - r * .17} ${y + r * .1} Q${x} ${y - r * .06} ${x + r * .17} ${y + r * .1}`,
-  };
+  const MOODS = ["idle", "clear", "review", "hold"];
   function mood(m) {
-    if (!MOUTH[m]) m = "idle";
+    if (!MOODS.includes(m)) m = "idle";
     root.dataset.mood = m;
-    setLids(m === "review" ? "squint" : m === "hold" ? "sad" : null);
+    setLids(m === "review" ? "squint" : m === "hold" ? "sad" : m === "idle" ? "rest" : null);
     // re-aim the pupils for the new mood; before the pointer has moved they look straight ahead
     if (last) look(last[0], last[1]);
     else for (const e of eyes) e.pupil.setAttribute("transform", `translate(0 ${m === "hold" ? (e.reach * 0.7).toFixed(2) : 0})`);
-    for (const t of tris) {
-      const x = +t.dataset.mx, y = +t.dataset.my, r = +t.dataset.r;
-      t.querySelector(".mouth")?.setAttribute("d", MOUTH[m](x, y, r));   // eyes-only art has no mouth
-    }
     syncMini?.();
     if (m !== "idle" && !reduce.matches) for (const el of [root, mini]) {
       if (!el) continue;
@@ -163,10 +137,10 @@
   // each hat is drawn on the same 64-unit grid as the favicon: [path, fill, stroke, stroke width]
   const HATS = {
     cowboy: { tilt: -7, parts: [
-      ["M2 14 Q4 29 32 28 Q60 29 62 14 Q58 23 32 23 Q6 23 2 14 Z", "#8a5a1e"],
-      ["M17 25 C16 15 18 5 24 5 Q28 9 32 7 Q36 9 40 5 C46 5 48 15 47 25 Q32 27 17 25 Z", "#b8843a"],
-      ["M32 8 Q31 14 32 19", "none", "#8a5a1e"],
-      ["M16.6 20 Q32 22.5 47.4 20 L47.2 24.4 Q32 26.6 16.8 24.4 Z", "#3b2412"],
+      ["M2 14 Q4 29 32 28 Q60 29 62 14 Q58 23 32 23 Q6 23 2 14 Z", "#6f4a24"],
+      ["M17 25 C16 15 18 5 24 5 Q28 9 32 7 Q36 9 40 5 C46 5 48 15 47 25 Q32 27 17 25 Z", "#a87b45"],
+      ["M32 8 Q31 14 32 19", "none", "#6f4a24"],
+      ["M16.6 20 Q32 22.5 47.4 20 L47.2 24.4 Q32 26.6 16.8 24.4 Z", "#33231a"],
     ] },
     // charcoal rather than pure black, with a grey edge, so it still reads on the dark green band
     fedora: { tilt: -4, parts: [
@@ -178,21 +152,21 @@
     ] },
     // Colorado: a ski beanie in the flag's blue, white, red, and gold
     beanie: { tilt: -6, parts: [
-      ["M14 24 C14 12 22 6 32 6 C42 6 50 12 50 24 Z", "#2456a6"],
+      ["M14 24 C14 12 22 6 32 6 C42 6 50 12 50 24 Z", "#2c4d78"],
       ["M15.2 16.5 Q32 12.6 48.8 16.5 L49.6 19.8 Q32 16.2 14.4 19.8 Z", "#f4f1e8"],
-      ["M12.5 21 Q32 18 51.5 21 L51.5 28 Q32 25.5 12.5 28 Z", "#c8312f"],
-      ["M18 20.6 L18 26.9 M25 19.8 L25 26.2 M32 19.6 L32 26 M39 19.8 L39 26.2 M46 20.6 L46 26.9", "none", "#9e2220"],
-      ["M27 3.5 Q27 -1.5 32 -1.5 Q37 -1.5 37 3.5 Q37 8.5 32 8.5 Q27 8.5 27 3.5 Z", "#f3c12b"],
+      ["M12.5 21 Q32 18 51.5 21 L51.5 28 Q32 25.5 12.5 28 Z", "#9c3b33"],
+      ["M18 20.6 L18 26.9 M25 19.8 L25 26.2 M32 19.6 L32 26 M39 19.8 L39 26.2 M46 20.6 L46 26.9", "none", "#7c2b26"],
+      ["M27 3.5 Q27 -1.5 32 -1.5 Q37 -1.5 37 3.5 Q37 8.5 32 8.5 Q27 8.5 27 3.5 Z", "#d9ab45"],
     ] },
     // Missouri: a farmer's straw hat with a woven brim and a red band
     straw: { tilt: -5, parts: [
-      ["M0 23 Q4 31 32 31 Q60 31 64 23 Q58 27 32 27 Q6 27 0 23 Z", "#c99d45"],
-      ["M0 23 Q8 19 32 19.5 Q56 19 64 23 Q58 27.5 32 27.5 Q6 27.5 0 23 Z", "#e8c36a"],
-      ["M6 23.2 L8.6 25.8 M12.6 22.2 L14.6 26.4 M19 21.4 L20.2 26.9 M45 21.4 L43.8 26.9 M51.4 22.2 L49.4 26.4 M58 23.2 L55.4 25.8", "none", "#b8913f", 0.7],
-      ["M17.5 23 Q16.5 13 19.5 9.5 Q32 6 44.5 9.5 Q47.5 13 46.5 23 Q32 25 17.5 23 Z", "#e3bb5d"],
-      ["M18.2 14.5 Q32 12.4 45.8 14.5 M17.6 18 Q32 16.2 46.4 18", "none", "#b8913f", 0.7],
-      ["M21 10.4 Q32 8 43 10.4", "none", "#f6dd98", 0.9],
-      ["M17.3 19.6 Q32 21.8 46.7 19.6 L46.6 23.4 Q32 25.4 17.4 23.4 Z", "#b8322b"],
+      ["M0 23 Q4 31 32 31 Q60 31 64 23 Q58 27 32 27 Q6 27 0 23 Z", "#b08c4c"],
+      ["M0 23 Q8 19 32 19.5 Q56 19 64 23 Q58 27.5 32 27.5 Q6 27.5 0 23 Z", "#d9bd7c"],
+      ["M6 23.2 L8.6 25.8 M12.6 22.2 L14.6 26.4 M19 21.4 L20.2 26.9 M45 21.4 L43.8 26.9 M51.4 22.2 L49.4 26.4 M58 23.2 L55.4 25.8", "none", "#9b7c42", 0.7],
+      ["M17.5 23 Q16.5 13 19.5 9.5 Q32 6 44.5 9.5 Q47.5 13 46.5 23 Q32 25 17.5 23 Z", "#cfae68"],
+      ["M18.2 14.5 Q32 12.4 45.8 14.5 M17.6 18 Q32 16.2 46.4 18", "none", "#9b7c42", 0.7],
+      ["M21 10.4 Q32 8 43 10.4", "none", "#ecd9a6", 0.9],
+      ["M17.3 19.6 Q32 21.8 46.7 19.6 L46.6 23.4 Q32 25.4 17.4 23.4 Z", "#8f3a30"],
     ] },
     // California: a wide-brimmed khaki bush hat, brim dipping at the sides, with a pinched crown
     bush: { tilt: -5, parts: [
@@ -283,7 +257,7 @@
     check();
   }
   /* the small copy's bodies, drawn around the head's centre at the size of a 29-unit head.
-     The eyes sit at about (±11.6, 2.9). Each part: [path, fill, { stroke, width, opacity }] */
+     The eyes sit at about (±6.7, -0.6). Each part: [path, fill, { stroke, width, opacity }] */
   function lensLeaf(angle, len, wid) {     // one smooth, pointed leaflet growing from the leaf's base
     const a = angle * Math.PI / 180, bx = 0, by = 34, tx = bx + Math.sin(a) * len, ty = by - Math.cos(a) * len;
     const mx = (bx + tx) / 2, my = (by + ty) / 2, nx = Math.cos(a) * wid, ny = Math.sin(a) * wid;
@@ -299,9 +273,9 @@
     // flower: a seven-leaflet cannabis leaf, the face on the centre leaflet
     leaf: [
       ["M0 33 L0 43", "none", { stroke: "#3f8a56", width: 3 }],
-      ...SIDE.flatMap(([ang, len, wid]) => [[lensLeaf(-ang, len, wid), "#3f9659"], [lensLeaf(ang, len, wid), "#3f9659"]]),
-      ...SIDE.flatMap(([ang, len]) => [[vein(-ang, len), "none", { stroke: "#8fd3a3", width: 1, opacity: .7 }], [vein(ang, len), "none", { stroke: "#8fd3a3", width: 1, opacity: .7 }]]),
-      [lensLeaf(0, 74, 40), "#5cc07a"],
+      ...SIDE.flatMap(([ang, len, wid]) => [[lensLeaf(-ang, len, wid), "#437f58"], [lensLeaf(ang, len, wid), "#437f58"]]),
+      ...SIDE.flatMap(([ang, len]) => [[vein(-ang, len), "none", { stroke: "#a5cfae", width: 1, opacity: .7 }], [vein(ang, len), "none", { stroke: "#a5cfae", width: 1, opacity: .7 }]]),
+      [lensLeaf(0, 74, 40), "#6fae7d"],
       ["M-9 -14 Q-6 -24 -2 -30", "none", { stroke: "#ffffff", width: 3, opacity: .55 }],
     ],
     // tincture: an amber glass dropper bottle with a black rubber bulb and a cream label
@@ -317,8 +291,8 @@
     ],
     // edibles: a sugared gumdrop
     gummy: [
-      ["M-24 32 Q-27.5 31.5 -26 25 Q-20 -30 0 -32 Q20 -30 26 25 Q27.5 31.5 24 32 Q0 37 -24 32 Z", "#ff5d7a"],
-      ["M-25 28 Q0 33.5 25 28 Q24 32 21 32.5 Q0 36 -21 32.5 Q-24 32 -25 28 Z", "#d9405f"],
+      ["M-24 32 Q-27.5 31.5 -26 25 Q-20 -30 0 -32 Q20 -30 26 25 Q27.5 31.5 24 32 Q0 37 -24 32 Z", "#c9506a"],
+      ["M-25 28 Q0 33.5 25 28 Q24 32 21 32.5 Q0 36 -21 32.5 Q-24 32 -25 28 Z", "#a23a54"],
       ["M-14 -14 Q-9 -25 1 -27", "none", { stroke: "#ffffff", width: 3.4, opacity: .6 }],
       ...[[-16, 16], [-6, 24], [9, 21], [17, 12], [14, -10], [-18, 1], [4, -20]].map(([x, y]) =>
         [`M${x - 1.2} ${y - 1.2} h2.4 v2.4 h-2.4 Z`, "#ffffff", { opacity: .7 }]),
@@ -362,9 +336,8 @@
     const bg = document.createElementNS(NS_, "circle");
     bg.setAttribute("class", "mini-bg"); bg.setAttribute("cx", x); bg.setAttribute("cy", y + r * 0.1); bg.setAttribute("r", (r * 1.32).toFixed(1));
     const head = tall.querySelector(".head").cloneNode(true);
-    head.querySelectorAll(".spark").forEach(sp => sp.remove());   // too busy at this size
     if (miniBody !== "trichome") {     // swap the resin head (and its hat) for the product's body; keep the face
-      head.querySelectorAll(".membrane, .gloss, .hat").forEach(el => el.remove());
+      head.querySelectorAll(".glass, .hat").forEach(el => el.remove());
       head.prepend(drawBody(miniBody, x, y, r));
     }
     g.append(head);

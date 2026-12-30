@@ -1,0 +1,142 @@
+/* Brand skin: "specimen and stamp". A micrograph and an inspector's stamp carry the personality; everything
+   else is quiet paper, plain rules, and readable type. Loaded after styles.css, which holds every color token.
+   Besley (a Clarendon, the face of old specimen labels and rubber stamps) is for titles, verdicts, and big
+   numbers. IBM Plex Sans is for everything people read. IBM Plex Mono is only for the COA text and code.
+   Red, amber, and green are kept for verdicts. See docs/BRAND.md. */
+
+/* ---------- type ---------- */
+body { font-size: 16px; line-height: 1.55; }
+h1, h2, h3, .stamp { font-weight: 600; letter-spacing: -.01em; }
+.eyebrow, .picker label, .meta dt, th, .lstate, .pill, .mini, .soon, .check .tag, .meter .lim, .meter .how2, .meter .valtag,
+.check cite, .rb-grid cite, .secnav-rule, .limit small { font-family: var(--f-body); letter-spacing: 0; text-transform: none; }
+.eyebrow, .meta dt, th { font-size: 13px; font-weight: 500; }
+.lstate, .soon, .mini, .pill, .check .tag { font-size: 12.5px; font-weight: 600; }
+.mini, .soon { padding: 1px 7px; border-radius: 4px; }
+.mini::first-letter { text-transform: uppercase; }
+td.num { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+
+/* ---------- header: the words on the left, the eyepiece running off the bottom edge on the right ---------- */
+.band-in { grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 24px 56px; padding-block: 40px 36px; align-items: center; }
+.band h1 { font-size: clamp(38px, 5.4vw, 64px); font-weight: 600; line-height: 1.02; letter-spacing: -.022em; margin: 0; }
+.band p { margin-top: 16px; font-size: 18px; line-height: 1.5; max-width: 46ch; }
+.picker { margin-top: 26px; }
+.picker label { font-size: 15px; font-weight: 600; color: var(--band-ink); }
+.picker select { font-size: 16px; border: 1.5px solid var(--band-hi); min-height: 46px; }
+.picker-meta { font-size: 14px; }
+/* the two limits read as one line of facts, split by a rule, rather than two more cards */
+.band .limits { margin-top: 24px; display: flex; flex-wrap: nowrap; gap: 0; }
+.limit { border: 0; border-radius: 0; background: none; padding: 0 28px 0 0; min-width: 0; }
+.limit + .limit { border-left: 1px solid rgba(255,255,255,.28); padding-left: 28px; padding-right: 0; }
+.limit b { font-size: 34px; font-weight: 600; letter-spacing: -.02em; color: var(--band-hi); white-space: nowrap; }
+.limit span { font-size: 14px; margin-top: 6px; }
+.band .limits-for { margin-top: 14px; font-size: 14px; max-width: 52ch; }
+
+/* ---------- section nav ---------- */
+.secnav-links { gap: 2px; }
+.secnav-links a { border-radius: 6px; font-size: 15px; }
+.secnav-links a:hover { background: var(--accent-soft); }
+.secnav-links a[aria-current] { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 3px no-repeat; color: var(--ink); border-radius: 0; }
+.secnav-rule { font-size: 14px; }
+.themebtn { border-radius: var(--r); }
+
+/* ---------- panels: one sheet each, no boxes inside boxes ---------- */
+.panel { padding: 26px; gap: 22px; border-radius: 10px; box-shadow: none; }
+.panel-head { border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+.panel-head h2, .rb-head h2 { font-size: 24px; line-height: 1.2; }
+.lbl { font-size: 15px; }
+
+/* samples: the dot shows how each one fares under the selected rules */
+.sample, .sample[data-tone] { position: relative; background: var(--sheet); border: 1.5px solid var(--rule); padding: 10px 12px 10px 30px; align-content: start; transition: border-color .15s, background .15s; }
+.sample::before { content: ""; position: absolute; left: 12px; top: 17px; width: 9px; height: 9px; border-radius: 50%; background: var(--rule); }
+.sample[data-tone="pass"]::before { background: var(--pass); } .sample[data-tone="warn"]::before { background: var(--warn); } .sample[data-tone="fail"]::before { background: var(--fail); }
+.sample b { font-size: 15px; line-height: 1.4; } .sample span { font-size: 13px; }
+.sample:hover { border-color: var(--accent); }
+.sample[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: none; }
+
+/* the file drop comes first and looks like the main way in */
+.drop { background: var(--tint); border: 2px dashed var(--accent); padding: 18px; font-size: 15px; color: var(--ink); gap: 6px 8px; }
+.drop .linkbtn { min-height: 24px; }
+.drop-note { font-size: 13.5px; }
+textarea#coa { min-height: 230px; background: var(--tint); font-size: 13px; }
+.field input, .field select, .fetchrow input, .localrow input, .localrow select, .shareout textarea { border: 1px solid var(--field); border-radius: 6px; }
+textarea#coa { border-color: var(--field); }
+.field label, .askwith label { font-size: 13.5px; }
+.fetchnote, .ask-note { font-size: 13.5px; }
+
+.btn { border: 1.5px solid var(--field); min-height: 44px; }
+.btn.primary { border-color: var(--accent); padding-inline: 26px; font-size: 16px; }
+.input-go .status:empty { display: none; }
+.input-go { display: grid; gap: 10px; }
+.readers { display: grid; gap: 10px; border-top: 1px solid var(--rule); padding-top: 20px; }
+.how { border-top: 0; padding-top: 0; font-size: 14px; }
+
+/* ---------- verdict: the stamp is the loudest thing on the page ---------- */
+.verdict { gap: 18px 26px; padding: 26px 24px; border: 0; border-radius: 8px; }
+.stamp { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 3.2vw, 40px); letter-spacing: 0; text-transform: none; line-height: 1; padding: 13px 20px 15px;
+  background: none !important; border: 4px solid currentColor; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--stamp-bg), inset 0 0 0 3.5px currentColor; transform: rotate(-4deg); }
+.verdict[data-v="hold"] { --stamp-bg: var(--fail-soft); } .verdict[data-v="review"] { --stamp-bg: var(--warn-soft); } .verdict[data-v="clear"] { --stamp-bg: var(--pass-soft); }
+.verdict[data-v="hold"] .stamp { color: var(--fail); } .verdict[data-v="review"] .stamp { color: var(--warn); } .verdict[data-v="clear"] .stamp { color: var(--pass); }
+@keyframes settle { from { transform: rotate(-9deg) scale(1.35); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.vtext h3 { font-size: clamp(22px, 2.3vw, 28px); line-height: 1.2; margin-top: 2px; }
+.vtext p { font-size: 16px; font-weight: 400; }
+.vtext .eyebrow { color: var(--ink); }
+
+/* COA facts: a plain row of labels and values */
+.meta { gap: 14px 24px; }
+.meta > div { background: none; border: 0; border-radius: 0; padding: 0; }
+.meta dd { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+fieldset.details { padding: 16px 18px 18px; }
+fieldset.details legend, details.data summary, .ask-head h3 { font-size: 17px; font-weight: 600; }
+
+/* THC readings */
+.meter, .meter[data-s] { background: none; border: 0; border-top: 3px solid var(--rule); border-radius: 0; padding: 14px 0 4px; align-content: start; }
+.meter[data-s="pass"] { border-color: var(--pass); } .meter[data-s="fail"] { border-color: var(--fail); } .meter[data-s="soon"] { border-color: var(--warn); }
+.meters { gap: 18px 28px; }
+.meter .k { flex-wrap: wrap; }
+.meter .eyebrow { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.meter .lim, .meter .how2 { font-size: 13.5px; font-weight: 400; }
+.meter .val { font-size: 42px; font-weight: 600; letter-spacing: -.02em; }
+.meter .val small { font-family: var(--f-body); letter-spacing: 0; }
+.meter .valtag { font-size: 13px !important; }
+.bar { height: 10px; border: 0; background: var(--rule); border-radius: 5px; overflow: visible; }
+.bar i { border-radius: 5px; }
+.bar b { top: -5px; bottom: -5px; width: 3px; border-radius: 2px; box-shadow: 0 0 0 2px var(--sheet); }
+
+/* ---------- findings: status, what was found, then the rule it comes from on its own line ---------- */
+.checks { border-width: 1px 0; border-radius: 0; }
+.check { grid-template-columns: 84px minmax(0, 1fr); padding: 18px 16px 18px 0; }
+.check::before { display: none; }
+.check[data-s="fail"], .check[data-s="warn"] { background: none; }
+.check .tag { margin-left: 0; margin-top: 1px; min-width: 66px; text-align: center; padding: 2px 8px; }
+.check h4 { font-size: 16.5px; font-weight: 600; }
+.check p { font-size: 15px; }
+.check .n { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.check[data-s="fail"] h4 .n { color: var(--fail); }
+.check cite { display: block; margin-top: 4px; font-size: 14px; }
+@media (max-width: 480px) { .check { grid-template-columns: minmax(0, 1fr); padding: 16px 0; } }
+
+/* ---------- rulebook and method: columns on the page, not more cards ---------- */
+.rb-head { border-bottom: 1px solid var(--rule); }
+.rb-head p { font-size: 14.5px; }
+.rb-grid { gap: 32px 40px; }
+.rb-grid > section { background: none; border: 0; border-radius: 0; padding: 0; }
+.rb-grid h3, .rb-grid h3[data-cat], .notes h3 { font-size: 18px; font-weight: 600; color: var(--ink); }
+.rblist, .rbnote { font-size: 14.5px; } .rb-grid table { font-size: 14px; } .rb-grid cite { font-size: 14px; }
+.rb-sources { font-size: 14px; }
+.catblock .ptitle { font-size: 18px; font-weight: 600; }
+.notes { border-top: 1px solid var(--rule); padding-top: 32px; gap: 28px 40px; }
+.notes p, .notes li { font-size: 14.5px; line-height: 1.6; }
+.foot { font-size: 14px; }
+.tip-pop { font-size: 14px; }
+.tip-pop b { font-size: 15px; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .band-in { grid-template-columns: minmax(0, 1fr); padding-block: 0 28px; gap: 0; }
+  .band p { font-size: 17px; }
+  .panel { padding: 20px 18px; }
+}
+@media (max-width: 480px) {
+  .limit { padding-right: 20px; } .limit + .limit { padding-left: 20px; }
+  .limit b { font-size: 29px; }
+  .secnav-links a { padding-inline: 8px; }
+}

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/brand.css"
+        ],
+        "createdAt": "2026-12-30T16:15:30.705Z",
+        "reason": "Claude decided: .meter sets border-radius: 0 on the same line, so the top rule sits on a square element"
+      }
+    ]
+  }
+}

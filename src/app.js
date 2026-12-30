@@ -153,7 +153,7 @@
     const panel = rs.panel ? `<ul class="rblist">${rs.panel.items.map(it => `<li data-cat="${catOf(it.key)}">${tip(it.label, ["potency", "thc", "cbd"].includes(it.key) ? "potency" : it.key === "water_activity" ? "water_activity" : it.key)}${it.level === "review" ? " <span class=\"soon\">confirm</span>" : ""}${it.when ? " <span class=\"soon\">some products</span>" : ""}</li>`).join("")}</ul>${cite(rs.panel.cite)}${rs.panel.note ? `<p class="rbnote">${esc(rs.panel.note)}</p>` : ""}`
       : `<p class="rbnote">${esc(rs.panelNote || "")}</p>`;
     $("rulebook").innerHTML = `
-      <div class="rb-head"><div><div class="eyebrow">Rulebook</div><h2>${esc(rs.state === "Federal hemp" ? "Federal hemp" : rs.state)} <span>${esc(rs.market)}</span></h2></div>
+      <div class="rb-head"><div><h2>${esc(rs.state === "Federal hemp" ? "Federal hemp" : rs.state)} rulebook <span>${esc(rs.market)}</span></h2></div>
         <p>${esc(rs.program)} · ${esc(rs.regulator)}</p></div>
       <div class="rb-grid">
         <section><h3>${tip("THC limits", "per_package")}</h3>${lim ? `<div class="tbl"><table><thead><tr><th>Limit</th><th>Max</th><th>Applies to</th><th>Source</th></tr></thead><tbody>${lim}</tbody></table></div>` : ""}
@@ -176,7 +176,7 @@
     const b = document.createElement("button");
     b.type = "button"; b.className = "sample"; b.dataset.id = s.id; b.setAttribute("aria-pressed", "false");
     b.innerHTML = `<b>${esc(s.label)}</b><span>${esc(s.hint)}</span>`;
-    b.onclick = () => { state.chosen = true; loadSample(s.id); };
+    b.onclick = () => { state.chosen = true; loadSample(s.id); showReport(); };
     sWrap.append(b);
   }
   function markSample(id) { for (const b of sWrap.children) b.setAttribute("aria-pressed", String(b.dataset.id === id)); }
@@ -606,6 +606,7 @@
       const d = CORE.sanitizeExtraction(raw);
       const secs = Math.round((Date.now() - started) / 1000);
       showData(d, `Read by ${model} · local`);
+      showReport();
       setStatus(`${model} extracted ${d.cannabinoids.length} cannabinoid rows and ${d.panels.length} test panels in ${secs}s. Local models misread more often than large hosted ones, so compare the "Lab results as read" table to the COA before relying on the verdict.`);
     } catch (e) {
       if (e?.name === "AbortError") setStatus("Stopped.");
@@ -701,13 +702,18 @@
     }
   }
 
+  // on phones and narrow windows the report sits far below the input, so bring it into view once it's ready
+  function showReport() {
+    if (window.matchMedia("(max-width: 920px)").matches) $("report").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
+  }
+
   /* ---------- run ---------- */
   $("runLocal").onclick = () => runLocal();
   $("run").onclick = () => {
     const text = $("coa").value.trim();
     state.chosen = true;
     // unchanged sample text reloads instantly, unless a local model is on: then the model reads it too, for comparison
-    if (state.sampleId && text === state.sampleText.trim() && !useOllama() && !useCloudRead()) { loadSample(state.sampleId); return; }
+    if (state.sampleId && text === state.sampleText.trim() && !useOllama() && !useCloudRead()) { loadSample(state.sampleId); showReport(); return; }
     if (!text && !state.images.length) {
       setStatus(state.scanFail ? `${state.scanFail} is a scan with no text layer, so the built-in parser can't read it. Connect a local vision model, turn on reading under "Use a cloud AI model," or paste the COA text instead.` : "Paste COA text or attach a file first.", true);
       return;
@@ -722,6 +728,7 @@
     const d = CORE.parseText(text);
     const found = d.cannabinoids.length + d.panels.length;
     showData(d, "Built-in parser");
+    if (found) showReport();   // nothing found: stay here, where the message says what to try
     setStatus(found ? `Parsed ${d.cannabinoids.length} cannabinoid rows and ${d.panels.length} test panels.` : "The built-in parser didn't recognize this layout." + (state.sample || state.local ? " Try the AI reader." : " Connecting a local AI model under \"Use a local AI model\" reads any layout."), !found);
   }
 
@@ -757,6 +764,7 @@
       if (!raw) throw new Error(`${cfg.model}'s answer couldn't be read as data. Try again, or try a larger model.`);
       const d = CORE.sanitizeExtraction(raw);
       showData(d, `Read by ${cfg.model} · ${who}`);
+      showReport();
       setStatus(`${cfg.model} extracted ${d.cannabinoids.length} cannabinoid rows and ${d.panels.length} test panels in ${Math.round((Date.now() - started) / 1000)}s. Compare the "Lab results as read" table to the COA before relying on the verdict.`);
     } catch (e) {
       setStatus(e?.name === "AbortError" ? "Stopped." : scrubKeys(e?.message || "The cloud model couldn't read this COA."), e?.name !== "AbortError");
@@ -775,6 +783,7 @@
       const raw = await state.sample.json(CORE.extractionPrompt(body), opts);
       const d = CORE.sanitizeExtraction(raw);
       showData(d, "Read by Claude");
+      showReport();
       setStatus(`Claude extracted ${d.cannabinoids.length} cannabinoid rows and ${d.panels.length} test panels. Correct anything it misread under Product details.` +
         (state.fromScreen ? " These values came from screen captures, where small table text can blur. For a final call, download the PDF and drop it in above." : ""));
     } catch (e) {
