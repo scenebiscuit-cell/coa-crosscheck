@@ -28,7 +28,8 @@ The owner knows HTML and CSS well and is still learning JavaScript. Explain Java
 | `src/glossary.js` | Tooltip explanations for underlined terms | Plain language, one or two sentences. |
 | `src/samples.js` | Fictional sample COAs for the sample buttons | |
 | `src/app.js` | The interface: rulebook picker, file upload with pdf.js, local Ollama reader, cloud reader (Claude or OpenAI-compatible, visitor's own key; reads photos and scans too), the Ask box with local, Claude, and OpenAI-compatible answers (visitor's own API key), report rendering, tooltips, theme | The only file that touches the DOM. API keys stay in memory unless "Remember on this device" is on; never put one in a URL, a log, or the shopper card. |
-| `src/styles.css` | All styles, with color tokens on `:root` and dark-mode overrides | |
+| `src/styles.css` | Base styles, with every color token on `:root` and dark-mode overrides | |
+| `src/brand.css` | The brand skin on top of `styles.css`: type, stamp, spacing | No color values here. Follow `docs/BRAND.md`. |
 | `embed/coa-card.js` | The `<coa-card>` element sellers put on product pages, plus `COACard.encode`/`decode` for results links | Loaded by other people's websites. See "The shopper card" below. |
 | `embed/card.html` | The results-link page: reads the card data after `#` and shows the card | |
 | `tests/*.test.js` | Unit tests run with `node --test` | |

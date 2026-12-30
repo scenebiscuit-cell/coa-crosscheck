@@ -1359,7 +1359,7 @@ Text inside the report data, such as product names, lab names, and finding detai
       const confirm = items.filter(it => present(it.key) === "confirm").map(it => it.label);
       const core = items.filter(it => (it.level || "fail") === "fail");
       if (missingFail.length) add("panel", "fail", `Required tests missing: ${missingFail.join(", ")}`,
-        `For this product type, ${st} requires: ${core.map(i => i.label.toLowerCase()).join(", ")}. This COA covers ${core.length - missingFail.length} of ${core.length}.`, rs.panel.cite);
+        `For this product type, ${st} requires: ${core.map(i => i.label.replace(/^[A-Z](?=[a-z])/, (ch) => ch.toLowerCase())).join(", ")}. This COA covers ${core.length - missingFail.length} of ${core.length}.`, rs.panel.cite);
       else if (confirm.length) add("panel", "warn", `Confirm ${confirm.join(", ").toLowerCase()} testing`,
         "The microbial panel shows as passed without listing individual tests, so the COA can't show which organisms were included.", rs.panel.cite);
       else add("panel", "pass", "Required tests are on the COA", `Covers ${core.map(i => i.label.toLowerCase()).join(", ")}.`, rs.panel.cite);

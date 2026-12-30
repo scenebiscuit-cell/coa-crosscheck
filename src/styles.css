@@ -1,13 +1,13 @@
 /* Layout: lab bench. A teal-green-blue band holds the rulebook picker and its key limits; below it,
    the document going in (left) and the compliance report coming out (right), then the full rulebook. Stacks on phones. */
 :root {
-  --paper: #eef3f0; --sheet: #ffffff; --ink: #0e1c17; --muted: #4a6157; --rule: #cbdad2; --tint: #f2f6f4;
+  --paper: #e3e9e2; --sheet: #f7f9f5; --ink: #10221b; --muted: #475a51; --rule: #c8d2c9; --tint: #ebf0ea; --field: #7d8d84;
   --band: #123a2e; --band-leaf: #215a48;
-  --band-ink: #ffffff; --band-soft: rgba(255,255,255,.84); --band-hi: #ff9a7a; --band-line: rgba(255,255,255,.06);
-  --accent: #1e6b52; --accent-ink: #ffffff; --accent-soft: #dcefe6;
-  --pass: #1f7a46; --pass-soft: #e0f2e7; --warn: #a15c00; --warn-soft: #fcefd6; --fail: #b4261b; --fail-soft: #fbe3e0; --info: #3f5664; --info-soft: #e5edf2;
+  --band-ink: #ffffff; --band-soft: rgba(255,255,255,.84); --band-hi: #f2b04e; --band-line: rgba(255,255,255,.06);
+  --accent: #1b6049; --accent-ink: #ffffff; --accent-soft: #d5e7dc;
+  --pass: #17683d; --pass-soft: #d9ecdf; --warn: #874a00; --warn-soft: #f6e6c6; --fail: #a3201a; --fail-soft: #f7dcd6; --info: #3f5664; --info-soft: #e5edf2;
   --on-sem: #ffffff;
-  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-display: "Besley", "Clarendon", "Rockwell", Georgia, serif;
   --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --r: 8px;
@@ -16,9 +16,9 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #0a1511; --sheet: #10201a; --ink: #e2ece7; --muted: #93ab9f; --rule: #22382f; --tint: #142820;
+  --paper: #0b1410; --sheet: #13211b; --ink: #e6efe9; --muted: #9ab0a4; --rule: #2b3d34; --tint: #182a22; --field: #6b8377;
   --band: #0e2e24; --band-leaf: #1a4a3b;
-  --band-ink: #f2f8fb; --band-soft: rgba(255,255,255,.84); --band-hi: #ff9a7a; --band-line: rgba(255,255,255,.045);
+  --band-ink: #f2f8fb; --band-soft: rgba(255,255,255,.84); --band-hi: #f2b04e; --band-line: rgba(255,255,255,.045);
   --accent: #7fd6b0; --accent-ink: #0a1511; --accent-soft: #163a2d;
   --pass: #5fcf8e; --pass-soft: #12301f; --warn: #f0ae45; --warn-soft: #36280d; --fail: #ff7a6e; --fail-soft: #3d1714; --info: #a6b9c5; --info-soft: #1b2932;
   --on-sem: #0b1318;
@@ -26,9 +26,9 @@
   --cat-microbials: #f28ab7; --cat-heavy_metals: #b3c0cf; --cat-moisture: #6fd0dc; --cat-foreign_matter: #d9ab86; --cat-terpenes: #86d494; --cat-other: #aab6bf;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --paper: #0a1511; --sheet: #10201a; --ink: #e2ece7; --muted: #93ab9f; --rule: #22382f; --tint: #142820;
+  --paper: #0b1410; --sheet: #13211b; --ink: #e6efe9; --muted: #9ab0a4; --rule: #2b3d34; --tint: #182a22; --field: #6b8377;
   --band: #0e2e24; --band-leaf: #1a4a3b;
-  --band-ink: #f2f8fb; --band-soft: rgba(255,255,255,.84); --band-hi: #ff9a7a; --band-line: rgba(255,255,255,.045);
+  --band-ink: #f2f8fb; --band-soft: rgba(255,255,255,.84); --band-hi: #f2b04e; --band-line: rgba(255,255,255,.045);
   --accent: #7fd6b0; --accent-ink: #0a1511; --accent-soft: #163a2d;
   --pass: #5fcf8e; --pass-soft: #12301f; --warn: #f0ae45; --warn-soft: #36280d; --fail: #ff7a6e; --fail-soft: #3d1714; --info: #a6b9c5; --info-soft: #1b2932;
   --on-sem: #0b1318;
@@ -62,7 +62,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .band p { margin: 12px 0 0; color: var(--band-soft); max-width: 60ch; font-size: 16px; }
 .band p b { color: var(--band-ink); font-weight: 600; }
 .limits { display: flex; gap: 12px; flex-wrap: wrap; }
-.limit { border: 1px solid rgba(255,154,122,.45); border-radius: 10px; padding: 12px 16px 10px; min-width: 150px; background: rgba(255,255,255,.06); }
+.limit { border: 1px solid rgba(242,176,78,.45); border-radius: 10px; padding: 12px 16px 10px; min-width: 150px; background: rgba(255,255,255,.06); }
 .limit b { display: block; font-family: var(--f-display); font-size: 34px; font-weight: 700; line-height: 1; color: var(--band-hi); font-variant-numeric: tabular-nums; }
 .limit span { display: block; font-size: 13px; color: var(--band-soft); margin-top: 4px; }
 .limit small { display: block; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--band-soft); opacity: .8; margin-top: 6px; }
@@ -80,12 +80,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* samples */
 .samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sample { text-align: left; background: var(--tint); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; min-width: 0; border-left-width: 4px; }
+.sample { text-align: left; background: var(--tint); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; min-width: 0; }
 .sample b { font-weight: 700; font-size: 14.5px; }
 .sample span { font-size: 12.5px; color: var(--muted); }
-.sample[data-tone="pass"] { border-left-color: var(--pass); }
-.sample[data-tone="warn"] { border-left-color: var(--warn); }
-.sample[data-tone="fail"] { border-left-color: var(--fail); }
 .sample:hover { border-color: var(--accent); }
 .sample[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 @media (max-width: 440px) { .samples { grid-template-columns: minmax(0, 1fr); } }
@@ -251,7 +248,7 @@ tr.bad td { color: var(--fail); font-weight: 700; }
 .band-copy { min-width: 0; }
 .picker { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .picker label { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--band-hi); font-weight: 600; }
-.picker select { font-weight: 700; font-size: 15px; padding: 9px 36px 9px 12px; border-radius: var(--r); border: 1px solid rgba(255,154,122,.5); background-color: rgba(0,0,0,.2); color: var(--band-ink); max-width: 100%;
+.picker select { font-weight: 700; font-size: 15px; padding: 9px 36px 9px 12px; border-radius: var(--r); border: 1px solid rgba(242,176,78,.5); background-color: rgba(0,0,0,.2); color: var(--band-ink); max-width: 100%;
   appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--band-hi) 50%), linear-gradient(135deg, var(--band-hi) 50%, transparent 50%);
   background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px; background-repeat: no-repeat; cursor: pointer; }
 .picker select:focus-visible { outline: 3px solid var(--band-hi); outline-offset: 2px; }
@@ -275,7 +272,7 @@ tr.bad td { color: var(--fail); font-weight: 700; }
 .rb-head h2 { font-size: 26px; font-weight: 700; }
 .rb-head h2 span { font-family: var(--f-body); font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 6px; }
 .rb-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
-.rb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px 28px; }
+.rb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 22px 28px; }
 .rb-grid section { min-width: 0; display: grid; gap: 8px; align-content: start; }
 .rb-grid h3 { font-size: 17px; font-weight: 700; color: var(--accent); }
 .rb-grid h4 { margin: 8px 0 0; font-size: 14px; font-weight: 700; font-family: var(--f-body); }
@@ -395,58 +392,51 @@ details.share .inner { gap: 14px; }
 
 /* ---------- header art: trichomes under the microscope ---------- */
 .band-art { align-self: center; display: flex; justify-content: center; min-width: 0; }
-.crew { width: 100%; max-width: 330px; height: auto; display: block; }
-.crew .lensbg { fill: #0d2c22; }
-.crew .rim { fill: none; stroke: #f6f1e8; stroke-width: 7; }
-.crew .ticks line { stroke: #f6f1e8; stroke-width: 1.4; }
-.crew .scale line { stroke: #ff9a7a; stroke-width: 3; stroke-linecap: round; }
-.crew .scale text { fill: #ff9a7a; font: 600 10px var(--f-mono); text-anchor: middle; }
-.crew .surface { fill: #2f6a52; }
-.crew .epi { fill: #3c7d61; stroke: #2a5e48; stroke-width: 1; }
-.crew .stalk { fill: #b7e6d0; }
-.crew .stalkhi { fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; opacity: .35; }
-.crew .bg .stalk { fill: #3f7d63; } .crew .bg .stalkhi { opacity: .12; }
-.crew .bg .membrane { opacity: .55; } .crew .bg .gloss { opacity: .45; }
-.crew .disc { fill: #6fbf9c; opacity: .35; }
-.crew .gloss { fill: #ffffff; opacity: .75; }
-/* eyes: white rim, dark pupil, a highlight; the pupil follows the pointer */
-.crew .sclera { fill: #ffffff; }
-.crew .dot { fill: #1d1533; transform-box: fill-box; transform-origin: 50% 50%; transition: transform .2s ease; }
-.crew .glint { fill: #ffffff; }
-.crew .happy { fill: none; stroke: #1d1533; stroke-width: 2.6; stroke-linecap: round; opacity: 0; }
+/* the eyepiece runs off the bottom edge of the band (the band clips it) */
+.band-art:not(.crew-mini) { margin-block: -8px -92px; }
+.crew { width: 100%; max-width: 440px; height: auto; display: block; }
+.crew .rim { fill: none; stroke: var(--lamp, #eef3e8); stroke-width: 6; transition: stroke .4s ease; }
+.crew .ticks { fill: none; stroke: #eef3e8; stroke-width: 1.2; opacity: .55; }
+.crew .stalk { fill: url(#stem); }
+.crew .walls { fill: none; stroke: #e9f8ee; stroke-width: 1.2; opacity: .4; }
+.crew .bg { opacity: .5; } .crew .bg.near { opacity: .8; }
+.crew .collar { fill: #a9d8bf; }
+.crew .drops { fill: #ffffff; opacity: .35; }   /* tiny oil droplets inside the resin */
+.crew .gloss { fill: #ffffff; opacity: .7; }
+.crew .hairs { fill: #8dbf97; opacity: .75; }
+.crew .veins { fill: none; stroke: #86bf93; stroke-width: 1.4; opacity: .28; }
+.crew .scene { transition: filter .5s ease; }
+/* eyes: two small dark dots that slide over the glass as they follow the pointer */
+.crew .dot { fill: #14201b; }
+.crew .glint { fill: #ffffff; opacity: .85; }
+.crew .happy, .crew .lid { fill: none; stroke: #14201b; stroke-width: 3.2; stroke-linecap: round; opacity: 0; }
 .crew .open, .crew .happy { transition: opacity .15s ease; }
 .crew .head, .crew .eye { transform-box: fill-box; transform-origin: 50% 50%; }
 .crew .fg .head { transform-origin: 50% 100%; }
 /* blink */
 .crew .tri.blink .eye { animation: crew-blink .18s ease-in-out; }
 @keyframes crew-blink { 50% { transform: scaleY(.1); } }
-/* a little wobble when you hover one */
-.crew .fg:hover .head { animation: crew-bob .5s ease; }
-@keyframes crew-bob { 30% { transform: translateY(-5px) rotate(-3deg); } 65% { transform: translateY(1px) rotate(2deg); } }
-/* moods follow the verdict, told with the eyes only */
+/* a slight sway when you hover one */
+.crew .fg:hover .head { animation: crew-sway .6s ease; }
+@keyframes crew-sway { 35% { transform: rotate(-2.5deg); } 70% { transform: rotate(1.5deg); } }
+/* moods follow the verdict: the eyepiece ring lights up in the verdict's color, and only the eyelids move.
+   header-art.js draws a lid line and clips the eye under it: slightly lowered at rest, a squint for review,
+   downcast for hold; clear swaps the eyes for a smile */
+.band-art[data-mood="clear"] { --lamp: #6fd39a; } .band-art[data-mood="review"] { --lamp: #f0ae45; } .band-art[data-mood="hold"] { --lamp: #f07a68; }
 .band-art[data-mood="clear"] .open { opacity: 0; }
 .band-art[data-mood="clear"] .happy { opacity: 1; }
-/* review and hold: header-art.js lowers a lid line and clips the eye under it (skeptical squint, or sad) */
-.crew .lid { fill: none; stroke: #1d1533; stroke-linecap: round; opacity: 0; }
-.band-art[data-mood="review"] .lid { opacity: 1; }
-.band-art[data-mood="hold"] .lid { opacity: 1; }
-/* hold: sad eyes and a tear */
-.crew .tear { fill: #9ad8ff; stroke: #ffffff; stroke-width: .6; opacity: 0; transition: opacity .3s ease; }
-.band-art[data-mood="hold"] .tear { opacity: .95; }
-/* clear: an excited face. happy eyes, rosy cheeks, and sparkles that twinkle */
-.crew .blush { fill: #ff8fa3; opacity: 0; transition: opacity .3s ease; }
-.band-art[data-mood="clear"] .blush { opacity: .5; }
-.crew .spark { fill: #fff6c9; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .3s ease; }
-.band-art[data-mood="clear"] .spark { opacity: .95; animation: crew-twinkle 1.6s ease-in-out infinite; }
-@keyframes crew-twinkle { 50% { transform: scale(.55) rotate(20deg); opacity: .55; } }
-.band-art.react .fg .head { animation: crew-hop .45s cubic-bezier(.3,1.6,.5,1); }
+.band-art:not([data-mood="clear"]) .lid { opacity: 1; }
+.band-art[data-mood="clear"] .scene { filter: brightness(1.1); }
+.band-art[data-mood="hold"] .scene { filter: saturate(.6) brightness(.82); }   /* hold: someone turned the lamp down */
+.band-art.react .fg .head { animation: crew-nod .4s ease-out; }
 .band-art.react .milky .head { animation-delay: .06s; } .band-art.react .amber .head { animation-delay: .12s; }
-@keyframes crew-hop { 40% { transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .crew .head, .crew .eye, .crew .spark { animation: none !important; } }
+@keyframes crew-nod { 40% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .crew .head, .crew .eye { animation: none !important; } }
 @media (max-width: 760px) {
   .band-in { grid-template-columns: minmax(0, 1fr); }
-  .band-art { order: -1; justify-content: flex-end; margin: -10px 0 -6px; }
-  .crew { max-width: 170px; }
+  /* phones: the eyepiece peeks in from the top right corner, above the title */
+  .band-art:not(.crew-mini) { order: -1; justify-content: flex-end; margin: -14px -48px 10px 0; }
+  .crew { max-width: 236px; }
 }
 
 /* ---------- category colors: one hue per kind of test ---------- */
@@ -471,7 +461,8 @@ details.share .inner { gap: 14px; }
   opacity: 0; transform: translateY(-6px) scale(.7); transition: opacity .25s ease, transform .3s cubic-bezier(.3,1.5,.5,1); }
 .band-art.crew-mini.show { opacity: 1; transform: none; }
 .crew-mini .crew { width: 100%; max-width: none; height: 100%; overflow: visible; }
-.crew-mini .mini-bg { fill: var(--band); stroke: #f6f1e8; stroke-width: 3; }
+.crew-mini .mini-bg { fill: var(--band); stroke: var(--lamp, #eef3e8); stroke-width: 7; }
+.crew-mini .eye { scale: 1.5; }   /* small dots need a boost at this size */
 .crew-mini ~ .secnav-rule { margin-left: 0; }
 /* on pages without a sticky nav it sits in the bottom corner, clear of the content's edge */
 .band-art.crew-mini.corner { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 52px; height: 52px;

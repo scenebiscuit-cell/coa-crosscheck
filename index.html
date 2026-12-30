@@ -8,15 +8,15 @@
 <meta name="author" content="Nick Lax">
 <meta property="og:title" content="COA Crosscheck">
 <meta property="og:description" content="Check a cannabis COA against state rules, with a citation for every finding.">
-<meta property="og:image" content="docs/screenshot-desktop.png">
-<link rel="icon" href="favicon.svg?v=2026-12-07" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png?v=2026-12-07" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-12-07">
+<meta property="og:image" content="https://scenebiscuit.com/coa-crosscheck/docs/screenshot-desktop.png">
+<link rel="icon" href="favicon.svg?v=2026-12-30" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=2026-12-30" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-12-30">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=2026-12-07">
-<link rel="stylesheet" href="src/retro.css?v=2026-12-07">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="src/styles.css?v=2026-12-30">
+<link rel="stylesheet" href="src/brand.css?v=2026-12-30">
 </head>
 <body>
 <a class="skip" href="#report">Skip to the report</a>
@@ -24,9 +24,8 @@
 <header class="band">
   <div class="band-in gutter">
     <div class="band-copy">
-      <div class="eyebrow">Multi-state cannabis compliance · Lab COA review</div>
       <h1>COA Crosscheck</h1>
-      <p>Check a certificate of analysis against <b>the rules of the state where it will be sold</b>. Every finding cites the rule it comes from. Hover or tap any underlined term for an explanation.</p>
+      <p>Check a cannabis lab certificate against the rules of the state where it will be sold. Every finding links to the rule behind it.</p>
       <div class="picker">
         <label for="ruleset">Check against</label>
         <select id="ruleset"></select>
@@ -36,62 +35,75 @@
       <p class="limits-for" id="limitsFor" aria-live="polite"></p>
     </div>
     <div class="band-art" id="crew" data-mood="idle">
-    <svg class="crew" viewBox="80 0 268 264" aria-hidden="true" focusable="false">
+    <svg class="crew" viewBox="0 0 440 440" aria-hidden="true" focusable="false">
       <defs>
-        <clipPath id="lens"><circle cx="214" cy="132" r="126"/></clipPath>
-        <radialGradient id="h-clear" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".6" stop-color="#d8f3ea" stop-opacity=".85"/><stop offset="1" stop-color="#8fd2bb" stop-opacity=".9"/></radialGradient>
-        <radialGradient id="h-milky" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f1ede4"/><stop offset="1" stop-color="#cfc8b6"/></radialGradient>
-        <radialGradient id="h-amber" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".55" stop-color="#f3a83a"/><stop offset="1" stop-color="#b9690d"/></radialGradient>
+        <clipPath id="lens"><circle cx="220" cy="220" r="206"/></clipPath>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        <filter id="far" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+        <radialGradient id="caustic"><stop offset="0" stop-color="#fffbe6" stop-opacity=".75"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>
+        <radialGradient id="field" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#2a6b57"/><stop offset=".55" stop-color="#14402f"/><stop offset="1" stop-color="#071a13"/></radialGradient>
+        <linearGradient id="stem" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e4f7ea" stop-opacity=".95"/><stop offset=".22" stop-color="#8fc7ab" stop-opacity=".7"/><stop offset=".7" stop-color="#5d9c80" stop-opacity=".75"/><stop offset="1" stop-color="#cdeedb" stop-opacity=".95"/></linearGradient>
+        <linearGradient id="leaf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4b8d62"/><stop offset=".35" stop-color="#24593f"/><stop offset="1" stop-color="#0d2c20"/></linearGradient>
+        <radialGradient id="h-clear" cx="42%" cy="36%" r="66%"><stop offset="0" stop-color="#dff5ea" stop-opacity="0.8"/><stop offset="0.55" stop-color="#9fd3bf" stop-opacity="0.72"/><stop offset="0.86" stop-color="#4f927c" stop-opacity="0.85"/><stop offset="1" stop-color="#1f5748" stop-opacity="0.97"/></radialGradient>
+        <radialGradient id="h-milky" cx="42%" cy="36%" r="66%"><stop offset="0" stop-color="#fbf6e8"/><stop offset="0.5" stop-color="#e6dcc4"/><stop offset="0.84" stop-color="#b3a583"/><stop offset="1" stop-color="#6f6549"/></radialGradient>
+        <radialGradient id="h-amber" cx="42%" cy="36%" r="66%"><stop offset="0" stop-color="#f9c566"/><stop offset="0.45" stop-color="#df8f25"/><stop offset="0.82" stop-color="#a1540c"/><stop offset="1" stop-color="#5b2b05"/></radialGradient>
       </defs>
-      <circle class="lensbg" cx="214" cy="132" r="126"/>
-      <g clip-path="url(#lens)">
-        <g class="tri bg"><path class="stalk" d="M108.6 226.0 C108.6 194.5 105.5 180.5 105.8 156.0 L110.2 156.0 C110.5 180.5 115.4 194.5 115.4 226.0 Z"/><path class="stalkhi" d="M110.5 222.0 C110.5 194.5 106.9 180.5 107.0 160.0"/><g class="head clear"><circle class="membrane" cx="108.0" cy="147.8" r="10.0" fill="url(#h-clear)"/><ellipse class="disc" cx="108.0" cy="154.8" rx="5.0" ry="1.4"/><ellipse class="gloss" cx="104.2" cy="143.6" rx="2.8" ry="1.6" transform="rotate(-30 104.2 143.6)"/></g></g><g class="tri bg"><path class="stalk" d="M134.3 226.0 C134.3 179.2 138.2 158.4 138.6 122.0 L143.4 122.0 C143.8 158.4 141.7 179.2 141.7 226.0 Z"/><path class="stalkhi" d="M136.3 222.0 C136.3 179.2 139.8 158.4 139.9 126.0"/><g class="head milky"><circle class="membrane" cx="141.0" cy="113.0" r="11.0" fill="url(#h-milky)"/><ellipse class="disc" cx="141.0" cy="120.7" rx="5.5" ry="1.5"/><ellipse class="gloss" cx="136.8" cy="108.4" rx="3.1" ry="1.8" transform="rotate(-30 136.8 108.4)"/></g></g><g class="tri bg"><path class="stalk" d="M162.9 226.0 C162.9 199.9 165.7 188.3 166.0 168.0 L170.0 168.0 C170.3 188.3 169.1 199.9 169.1 226.0 Z"/><path class="stalkhi" d="M164.6 222.0 C164.6 199.9 167.0 188.3 167.1 172.0"/><g class="head amber"><circle class="membrane" cx="168.0" cy="160.6" r="9.0" fill="url(#h-amber)"/><ellipse class="disc" cx="168.0" cy="166.9" rx="4.5" ry="1.3"/><ellipse class="gloss" cx="164.6" cy="156.8" rx="2.5" ry="1.4" transform="rotate(-30 164.6 156.8)"/></g></g><g class="tri bg"><path class="stalk" d="M258.3 226.0 C258.3 182.8 256.2 163.6 256.6 130.0 L261.4 130.0 C261.8 163.6 265.7 182.8 265.7 226.0 Z"/><path class="stalkhi" d="M260.3 222.0 C260.3 182.8 257.8 163.6 257.9 134.0"/><g class="head clear"><circle class="membrane" cx="259.0" cy="121.0" r="11.0" fill="url(#h-clear)"/><ellipse class="disc" cx="259.0" cy="128.7" rx="5.5" ry="1.5"/><ellipse class="gloss" cx="254.8" cy="116.4" rx="3.1" ry="1.8" transform="rotate(-30 254.8 116.4)"/></g></g><g class="tri bg"><path class="stalk" d="M288.9 226.0 C288.9 197.2 293.7 184.4 294.0 162.0 L298.0 162.0 C298.3 184.4 295.1 197.2 295.1 226.0 Z"/><path class="stalkhi" d="M290.6 222.0 C290.6 197.2 295.0 184.4 295.1 166.0"/><g class="head milky"><circle class="membrane" cx="296.0" cy="154.6" r="9.0" fill="url(#h-milky)"/><ellipse class="disc" cx="296.0" cy="160.9" rx="4.5" ry="1.3"/><ellipse class="gloss" cx="292.6" cy="150.8" rx="2.5" ry="1.4" transform="rotate(-30 292.6 150.8)"/></g></g><g class="tri bg"><path class="stalk" d="M311.9 226.0 C311.9 176.5 311.0 154.5 311.4 116.0 L316.6 116.0 C317.0 154.5 320.1 176.5 320.1 226.0 Z"/><path class="stalkhi" d="M314.2 222.0 C314.2 176.5 312.7 154.5 312.8 120.0"/><g class="head amber"><circle class="membrane" cx="314.0" cy="106.2" r="12.0" fill="url(#h-amber)"/><ellipse class="disc" cx="314.0" cy="114.6" rx="6.0" ry="1.7"/><ellipse class="gloss" cx="309.4" cy="101.1" rx="3.4" ry="1.9" transform="rotate(-30 309.4 101.1)"/></g></g><g class="tri bg"><path class="stalk" d="M233.3 226.0 C233.3 202.6 234.0 192.2 234.2 174.0 L237.8 174.0 C238.0 192.2 238.7 202.6 238.7 226.0 Z"/><path class="stalkhi" d="M234.8 222.0 C234.8 202.6 235.1 192.2 235.2 178.0"/><g class="head milky"><circle class="membrane" cx="236.0" cy="167.4" r="8.0" fill="url(#h-milky)"/><ellipse class="disc" cx="236.0" cy="173.0" rx="4.0" ry="1.1"/><ellipse class="gloss" cx="233.0" cy="164.1" rx="2.2" ry="1.3" transform="rotate(-30 233.0 164.1)"/></g></g><g class="tri bg"><path class="stalk" d="M195.3 226.0 C195.3 208.0 199.0 200.0 199.2 186.0 L202.8 186.0 C203.0 200.0 200.7 208.0 200.7 226.0 Z"/><path class="stalkhi" d="M196.8 222.0 C196.8 208.0 200.1 200.0 200.2 190.0"/><g class="head clear"><circle class="membrane" cx="201.0" cy="179.4" r="8.0" fill="url(#h-clear)"/><ellipse class="disc" cx="201.0" cy="185.0" rx="4.0" ry="1.1"/><ellipse class="gloss" cx="198.0" cy="176.1" rx="2.2" ry="1.3" transform="rotate(-30 198.0 176.1)"/></g></g>
-      <g class="tri fg amber" data-hx="147.0" data-hy="116.3" data-hr="24.0">
-        <path class="stalk" d="M141.8 228.0 C141.8 186.6 140.9 168.2 141.7 136.0 L152.3 136.0 C153.1 168.2 158.2 186.6 158.2 228.0 Z"/><path class="stalkhi" d="M146.3 224.0 C146.3 186.6 144.4 168.2 144.6 140.0"/>
-        <g class="head amber"><circle class="membrane" cx="147.0" cy="116.3" r="24.0" fill="url(#h-amber)"/><ellipse class="gloss" cx="137.9" cy="106.2" rx="6.7" ry="3.8" transform="rotate(-30 137.9 106.2)"/>
-          <g class="eye l" data-x="137.4" data-y="118.7" data-reach="1.2">
-            <g class="open"><circle class="sclera" cx="137.4" cy="118.7" r="5.3"/><g class="pupil"><circle class="dot" cx="137.4" cy="118.7" r="3.9"/><circle class="glint" cx="138.9" cy="117.1" r="1.3"/></g></g>
-            <path class="happy" d="M132.6 120.0 Q137.4 113.7 142.2 120.0"/>
-          </g>
-          <g class="eye r" data-x="156.6" data-y="118.7" data-reach="1.2">
-            <g class="open"><circle class="sclera" cx="156.6" cy="118.7" r="5.3"/><g class="pupil"><circle class="dot" cx="156.6" cy="118.7" r="3.9"/><circle class="glint" cx="158.1" cy="117.1" r="1.3"/></g></g>
-            <path class="happy" d="M151.8 120.0 Q156.6 113.7 161.4 120.0"/>
-          </g>
+      <g class="scene" clip-path="url(#lens)">
+        <circle class="lensbg" cx="220" cy="220" r="206" fill="url(#field)"/>
+        <g class="bg far" filter="url(#far)"><path class="stalk" d="M45 380 Q52.5 364 53.1 349.8 Q54.6 309.4 56 233 L64 233 Q65.4 309.4 66.9 349.8 Q67.5 364 75 380 Z"/><circle cx="60" cy="215" r="20" fill="url(#h-clear)"/><path class="stalk" d="M157 380 Q164.5 364 165.1 333.8 Q166.6 264.6 168 133.3 L176 133.3 Q177.4 264.6 178.9 333.8 Q179.5 364 187 380 Z"/><circle cx="172" cy="118" r="17" fill="url(#h-amber)"/><path class="stalk" d="M271 380 Q278.5 364 279.1 330.7 Q280.6 255.9 282 114 L290 114 Q291.4 255.9 292.9 330.7 Q293.5 364 301 380 Z"/><circle cx="286" cy="96" r="20" fill="url(#h-milky)"/><path class="stalk" d="M366 380 Q375 364 375.7 344.1 Q377.5 293.5 379.2 197.6 L388.8 197.6 Q390.5 293.5 392.3 344.1 Q393 364 402 380 Z"/><circle cx="384" cy="176" r="24" fill="url(#h-amber)"/></g>
+        <g class="bg near" filter="url(#soft)"><path class="stalk" d="M69 380 Q73.5 364 73.9 361.1 Q74.8 341.3 75.6 303.7 L80.4 303.7 Q81.2 341.3 82.1 361.1 Q82.5 364 87 380 Z"/><circle cx="78" cy="292" r="13" fill="url(#h-milky)"/><path class="stalk" d="M160 380 Q166 364 166.5 357.5 Q167.7 331.3 168.8 281.5 L175.2 281.5 Q176.3 331.3 177.5 357.5 Q178 364 184 380 Z"/><circle cx="172" cy="268" r="15" fill="url(#h-clear)"/><path class="stalk" d="M260 380 Q266 364 266.5 360.3 Q267.7 339 268.8 298.6 L275.2 298.6 Q276.3 339 277.5 360.3 Q278 364 284 380 Z"/><circle cx="272" cy="286" r="14" fill="url(#h-amber)"/><path class="stalk" d="M360 380 Q366 364 366.5 358.8 Q367.7 334.9 368.8 289.5 L375.2 289.5 Q376.3 334.9 377.5 358.8 Q378 364 384 380 Z"/><circle cx="372" cy="276" r="15" fill="url(#h-clear)"/></g>
+      <g class="tri fg amber" data-hx="116" data-hy="214" data-hr="38">
+        <path class="stalk" d="M98 380 Q110 364 111 352.2 Q110.4 316.3 109 248.2 L123 248.2 Q127.6 316.3 133 352.2 Q134 364 146 380 Z"/><path class="walls" d="M108.3 273 q7.9 2.8 15.9 0 M108.2 300.2 q8.9 3.1 17.7 0 M108.8 327.4 q9.7 3.4 19.4 0 M109.8 352.2 q10.5 3.7 20.9 0"/>
+        <g class="head amber">
+          <g class="glass"><ellipse class="collar" cx="116" cy="250.1" rx="11.9" ry="3.9"/><circle class="membrane" cx="116" cy="214" r="38" fill="url(#h-amber)"/><ellipse class="caustic" cx="123.6" cy="235.3" rx="23.6" ry="12.9" transform="rotate(-20 123.6 235.3)" fill="url(#caustic)"/><g class="drops"><circle cx="97" cy="230" r="1.90"/><circle cx="102.3" cy="236.8" r="1.33"/><circle cx="120.6" cy="195" r="1.52"/><circle cx="135" cy="203.4" r="1.14"/><circle cx="92.4" cy="218.6" r="1.14"/></g>
+            <path class="gloss" d="M89.4 202.6 Q93.2 190.4 104.6 185.9 L106.9 191.2 Q98.5 195 94.3 204.1 Z"/></g>
+          <g class="eye l" data-x="107.3" data-y="213.2" data-r="4.37" data-reach="3.8"><g class="pupil">
+            <g class="open"><ellipse class="dot" cx="107.3" cy="213.2" rx="3.23" ry="4.37"/><circle class="glint" cx="108.2" cy="211.5" r="0.97"/></g>
+            <path class="happy" d="M102.3 215 Q107.3 208.5 112.3 215"/>
+          </g></g>
+          <g class="eye r" data-x="124.7" data-y="213.2" data-r="4.37" data-reach="3.8"><g class="pupil">
+            <g class="open"><ellipse class="dot" cx="124.7" cy="213.2" rx="3.23" ry="4.37"/><circle class="glint" cx="125.7" cy="211.5" r="0.97"/></g>
+            <path class="happy" d="M119.7 215 Q124.7 208.5 129.7 215"/>
+          </g></g>
         </g>
       </g>
-      <g class="tri fg clear" data-hx="218.0" data-hy="58.2" data-hr="29.0">
-        <path class="stalk" d="M206.1 228.0 C206.1 162.3 210.7 133.1 211.6 82.0 L224.4 82.0 C225.3 133.1 225.9 162.3 225.9 228.0 Z"/><path class="stalkhi" d="M211.6 224.0 C211.6 162.3 214.8 133.1 215.1 86.0"/>
-        <g class="head clear"><circle class="membrane" cx="218.0" cy="58.2" r="29.0" fill="url(#h-clear)"/><ellipse class="gloss" cx="207.0" cy="46.0" rx="8.1" ry="4.6" transform="rotate(-30 207.0 46.0)"/>
-          <g class="eye l" data-x="206.4" data-y="61.1" data-reach="1.4">
-            <g class="open"><circle class="sclera" cx="206.4" cy="61.1" r="6.4"/><g class="pupil"><circle class="dot" cx="206.4" cy="61.1" r="4.7"/><circle class="glint" cx="208.2" cy="59.2" r="1.5"/></g></g>
-            <path class="happy" d="M200.7 62.7 Q206.4 55.1 212.1 62.7"/>
-          </g>
-          <g class="eye r" data-x="229.6" data-y="61.1" data-reach="1.4">
-            <g class="open"><circle class="sclera" cx="229.6" cy="61.1" r="6.4"/><g class="pupil"><circle class="dot" cx="229.6" cy="61.1" r="4.7"/><circle class="glint" cx="231.4" cy="59.2" r="1.5"/></g></g>
-            <path class="happy" d="M223.9 62.7 Q229.6 55.1 235.3 62.7"/>
-          </g>
+      <g class="tri fg clear" data-hx="220" data-hy="138" data-hr="50">
+        <path class="stalk" d="M186 380 Q201 364 202.2 341.8 Q207.2 286.9 211 183 L229 183 Q228.8 286.9 229.8 341.8 Q231 364 246 380 Z"/><path class="walls" d="M209.7 220.8 q10.1 3.5 20.3 0 M208.1 262.4 q11.2 3.9 22.4 0 M206.1 304 q12.2 4.3 24.4 0 M204.1 341.8 q13.1 4.6 26.2 0"/>
+        <g class="head clear">
+          <g class="glass"><ellipse class="collar" cx="220" cy="185.5" rx="15.3" ry="5"/><circle class="membrane" cx="220" cy="138" r="50" fill="url(#h-clear)"/><ellipse class="caustic" cx="230" cy="166" rx="31" ry="17" transform="rotate(-20 230 166)" fill="url(#caustic)"/><g class="drops"><circle cx="195" cy="159" r="2.50"/><circle cx="202" cy="168" r="1.75"/><circle cx="226" cy="113" r="2.00"/><circle cx="245" cy="124" r="1.50"/><circle cx="189" cy="144" r="1.50"/></g>
+            <path class="gloss" d="M185 123 Q190 107 205 101 L208 108 Q197 113 191.5 125 Z"/></g>
+          <g class="eye l" data-x="208.5" data-y="137" data-r="5.75" data-reach="5.0"><g class="pupil">
+            <g class="open"><ellipse class="dot" cx="208.5" cy="137" rx="4.25" ry="5.75"/><circle class="glint" cx="209.8" cy="134.7" r="1.27"/></g>
+            <path class="happy" d="M201.9 139.3 Q208.5 130.7 215.1 139.3"/>
+          </g></g>
+          <g class="eye r" data-x="231.5" data-y="137" data-r="5.75" data-reach="5.0"><g class="pupil">
+            <g class="open"><ellipse class="dot" cx="231.5" cy="137" rx="4.25" ry="5.75"/><circle class="glint" cx="232.8" cy="134.7" r="1.27"/></g>
+            <path class="happy" d="M224.9 139.3 Q231.5 130.7 238.1 139.3"/>
+          </g></g>
         </g>
       </g>
-      <g class="tri fg milky" data-hx="285.0" data-hy="93.5" data-hr="25.0">
-        <path class="stalk" d="M273.5 228.0 C273.5 176.7 278.7 153.9 279.5 114.0 L290.5 114.0 C291.3 153.9 290.5 176.7 290.5 228.0 Z"/><path class="stalkhi" d="M278.2 224.0 C278.2 176.7 282.2 153.9 282.5 118.0"/>
-        <g class="head milky"><circle class="membrane" cx="285.0" cy="93.5" r="25.0" fill="url(#h-milky)"/><ellipse class="gloss" cx="275.5" cy="83.0" rx="7.0" ry="4.0" transform="rotate(-30 275.5 83.0)"/>
-          <g class="eye l" data-x="275.0" data-y="96.0" data-reach="1.2">
-            <g class="open"><circle class="sclera" cx="275.0" cy="96.0" r="5.5"/><g class="pupil"><circle class="dot" cx="275.0" cy="96.0" r="4.1"/><circle class="glint" cx="276.5" cy="94.3" r="1.3"/></g></g>
-            <path class="happy" d="M270.1 97.4 Q275.0 90.8 279.9 97.4"/>
-          </g>
-          <g class="eye r" data-x="295.0" data-y="96.0" data-reach="1.2">
-            <g class="open"><circle class="sclera" cx="295.0" cy="96.0" r="5.5"/><g class="pupil"><circle class="dot" cx="295.0" cy="96.0" r="4.1"/><circle class="glint" cx="296.5" cy="94.3" r="1.3"/></g></g>
-            <path class="happy" d="M290.1 97.4 Q295.0 90.8 299.9 97.4"/>
-          </g>
+      <g class="tri fg milky" data-hx="322" data-hy="190" data-hr="42">
+        <path class="stalk" d="M290 380 Q303 364 304 348.9 Q309.6 307.1 314 227.8 L330 227.8 Q328.4 307.1 328 348.9 Q329 364 342 380 Z"/><path class="walls" d="M312.8 256.6 q8.9 3.1 17.9 0 M311.1 288.4 q9.8 3.4 19.6 0 M308.9 320.1 q10.7 3.7 21.3 0 M306.4 348.9 q11.4 4 22.8 0"/>
+        <g class="head milky">
+          <g class="glass"><ellipse class="collar" cx="322" cy="229.9" rx="13.6" ry="4.4"/><circle class="membrane" cx="322" cy="190" r="42" fill="url(#h-milky)"/><ellipse class="caustic" cx="330.4" cy="213.5" rx="26" ry="14.3" transform="rotate(-20 330.4 213.5)" fill="url(#caustic)"/><g class="drops"><circle cx="301" cy="207.6" r="2.10"/><circle cx="306.9" cy="215.2" r="1.47"/><circle cx="327" cy="169" r="1.68"/><circle cx="343" cy="178.2" r="1.26"/><circle cx="296" cy="195" r="1.26"/></g>
+            <path class="gloss" d="M292.6 177.4 Q296.8 164 309.4 158.9 L311.9 164.8 Q302.7 169 298.1 179.1 Z"/></g>
+          <g class="eye l" data-x="312.3" data-y="189.2" data-r="4.83" data-reach="4.2"><g class="pupil">
+            <g class="open"><ellipse class="dot" cx="312.3" cy="189.2" rx="3.57" ry="4.83"/><circle class="glint" cx="313.4" cy="187.2" r="1.07"/></g>
+            <path class="happy" d="M306.8 191.1 Q312.3 183.9 317.9 191.1"/>
+          </g></g>
+          <g class="eye r" data-x="331.7" data-y="189.2" data-r="4.83" data-reach="4.2"><g class="pupil">
+            <g class="open"><ellipse class="dot" cx="331.7" cy="189.2" rx="3.57" ry="4.83"/><circle class="glint" cx="332.7" cy="187.2" r="1.07"/></g>
+            <path class="happy" d="M326.1 191.1 Q331.7 183.9 337.2 191.1"/>
+          </g></g>
         </g>
       </g>
-        <!-- the leaf surface goes in front of the stalks, so their bases sit in it rather than on top -->
-        <path class="surface" d="M78 224 Q154 212 214 222 T350 220 V268 H78 Z"/>
-        <rect class="epi" x="17.3" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="42.6" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="70.6" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="94.3" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="122.1" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="147.5" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="172.2" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="200.0" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="224.1" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="251.7" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="276.3" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="302.4" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="329.7" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="357.3" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="380.5" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="406.9" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="434.5" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="461.8" y="222.0" width="24" height="12.5" rx="6"/><rect class="epi" x="31.3" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="56.6" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="84.9" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="107.2" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="136.4" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="160.2" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="185.6" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="211.5" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="238.2" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="266.3" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="289.7" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="317.3" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="343.6" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="368.5" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="395.2" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="419.3" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="445.2" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="471.8" y="236.0" width="24" height="12.5" rx="6"/><rect class="epi" x="18.7" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="43.7" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="69.3" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="96.3" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="121.8" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="147.2" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="175.2" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="200.8" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="225.0" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="252.3" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="278.1" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="305.5" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="330.9" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="355.2" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="383.9" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="406.5" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="433.7" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="461.0" y="250.0" width="24" height="12.5" rx="6"/><rect class="epi" x="29.6" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="57.0" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="81.2" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="109.7" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="136.1" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="161.3" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="188.5" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="212.3" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="239.8" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="265.4" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="291.3" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="316.8" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="344.4" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="370.8" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="394.9" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="421.7" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="445.2" y="264.0" width="24" height="12.5" rx="6"/><rect class="epi" x="473.8" y="264.0" width="24" height="12.5" rx="6"/>
+        <!-- the leaf goes in front of the stalks, so they grow out of it; the short pointed hairs are the plant's non-glandular ones -->
+        <path class="hairs" d="M146 376 Q150 349 166 326 Q155 351.3 155 376 Z M258 376 Q262 352 248 332 Q267 354 267 376 Z M348 376 Q352 345 370 318 Q357 347.7 357 376 Z M76 376 Q80 353 68 334 Q85 354.9 85 376 Z"/>
+        <path class="surface" fill="url(#leaf)" d="M0 384 Q110 356 220 366 T440 360 V440 H0 Z"/>
+        <path class="veins" d="M0 402 Q120 374 226 384 T440 378 M40 440 Q90 396 150 379 M170 440 Q210 402 262 384 M300 440 Q330 402 378 377"/>
       </g>
-      <circle class="rim" cx="214" cy="132" r="126"/>
-      <g class="ticks"><line x1="338.0" y1="132.0" x2="331.0" y2="132.0"/><line x1="336.1" y1="153.5" x2="333.2" y2="153.0"/><line x1="330.5" y1="174.4" x2="327.7" y2="173.4"/><line x1="321.4" y1="194.0" x2="315.3" y2="190.5"/><line x1="309.0" y1="211.7" x2="306.7" y2="209.8"/><line x1="293.7" y1="227.0" x2="291.8" y2="224.7"/><line x1="276.0" y1="239.4" x2="272.5" y2="233.3"/><line x1="256.4" y1="248.5" x2="255.4" y2="245.7"/><line x1="235.5" y1="254.1" x2="235.0" y2="251.2"/><line x1="214.0" y1="256.0" x2="214.0" y2="249.0"/><line x1="192.5" y1="254.1" x2="193.0" y2="251.2"/><line x1="171.6" y1="248.5" x2="172.6" y2="245.7"/><line x1="152.0" y1="239.4" x2="155.5" y2="233.3"/><line x1="134.3" y1="227.0" x2="136.2" y2="224.7"/><line x1="119.0" y1="211.7" x2="121.3" y2="209.8"/><line x1="106.6" y1="194.0" x2="112.7" y2="190.5"/><line x1="97.5" y1="174.4" x2="100.3" y2="173.4"/><line x1="91.9" y1="153.5" x2="94.8" y2="153.0"/><line x1="90.0" y1="132.0" x2="97.0" y2="132.0"/><line x1="91.9" y1="110.5" x2="94.8" y2="111.0"/><line x1="97.5" y1="89.6" x2="100.3" y2="90.6"/><line x1="106.6" y1="70.0" x2="112.7" y2="73.5"/><line x1="119.0" y1="52.3" x2="121.3" y2="54.2"/><line x1="134.3" y1="37.0" x2="136.2" y2="39.3"/><line x1="152.0" y1="24.6" x2="155.5" y2="30.7"/><line x1="171.6" y1="15.5" x2="172.6" y2="18.3"/><line x1="192.5" y1="9.9" x2="193.0" y2="12.8"/><line x1="214.0" y1="8.0" x2="214.0" y2="15.0"/><line x1="235.5" y1="9.9" x2="235.0" y2="12.8"/><line x1="256.4" y1="15.5" x2="255.4" y2="18.3"/><line x1="276.0" y1="24.6" x2="272.5" y2="30.7"/><line x1="293.7" y1="37.0" x2="291.8" y2="39.3"/><line x1="309.0" y1="52.3" x2="306.7" y2="54.2"/><line x1="321.4" y1="70.0" x2="315.3" y2="73.5"/><line x1="330.5" y1="89.6" x2="327.7" y2="90.6"/><line x1="336.1" y1="110.5" x2="333.2" y2="111.0"/></g>
-      <g class="scale"><line x1="254" y1="228" x2="294" y2="228"/><text x="274" y="222">50 µm</text></g>
+      <circle class="rim" cx="220" cy="220" r="209"/>
+      <path class="ticks" d="M419 220L408 220M417.9 240.8L412.9 240.3M414.7 261.4L409.8 260.3M409.3 281.5L404.5 279.9M401.8 300.9L397.2 298.9M392.3 319.5L382.8 314M381 337L376.9 334M367.9 353.2L364.2 349.8M353.2 367.9L349.8 364.2M337 381L334 376.9M319.5 392.3L314 382.8M300.9 401.8L298.9 397.2M281.5 409.3L279.9 404.5M261.4 414.7L260.3 409.8M240.8 417.9L240.3 412.9M220 419L220 408M199.2 417.9L199.7 412.9M178.6 414.7L179.7 409.8M158.5 409.3L160.1 404.5M139.1 401.8L141.1 397.2M120.5 392.3L126 382.8M103 381L106 376.9M86.8 367.9L90.2 364.2M72.1 353.2L75.8 349.8M59 337L63.1 334M47.7 319.5L57.2 314M38.2 300.9L42.8 298.9M30.7 281.5L35.5 279.9M25.3 261.4L30.2 260.3M22.1 240.8L27.1 240.3M21 220L32 220M22.1 199.2L27.1 199.7M25.3 178.6L30.2 179.7M30.7 158.5L35.5 160.1M38.2 139.1L42.8 141.1M47.7 120.5L57.2 126M59 103L63.1 106M72.1 86.8L75.8 90.2M86.8 72.1L90.2 75.8M103 59L106 63.1M120.5 47.7L126 57.2M139.1 38.2L141.1 42.8M158.5 30.7L160.1 35.5M178.6 25.3L179.7 30.2M199.2 22.1L199.7 27.1M220 21L220 32M240.8 22.1L240.3 27.1M261.4 25.3L260.3 30.2M281.5 30.7L279.9 35.5M300.9 38.2L298.9 42.8M319.5 47.7L314 57.2M337 59L334 63.1M353.2 72.1L349.8 75.8M367.9 86.8L364.2 90.2M381 103L376.9 106M392.3 120.5L382.8 126M401.8 139.1L397.2 141.1M409.3 158.5L404.5 160.1M414.7 178.6L409.8 179.7M417.9 199.2L412.9 199.7"/>
     </svg>
     </div>
   </div>
@@ -111,21 +123,17 @@
   <div class="grid">
     <!-- INPUT -->
     <section class="panel" aria-labelledby="in-h" id="check">
-      <div class="panel-head"><h2 id="in-h">The COA</h2><span class="eyebrow">Input</span></div>
+      <div class="panel-head"><h2 id="in-h">Add a COA</h2></div>
       <div>
-        <div class="lbl">Try a sample <span>(fictional labs and products)</span></div>
+        <div class="lbl">Try a sample <span>(made-up labs and products)</span></div>
         <div class="samples" id="samples"></div>
-      </div>
-      <div>
-        <label class="lbl" for="coa">COA text</label>
-        <textarea id="coa" spellcheck="false" placeholder="Paste the text of a lab COA here"></textarea>
       </div>
       <div class="drop" id="drop">
         <input type="file" id="file" accept=".pdf,.txt,.csv,image/png,image/jpeg,image/webp">
-        <span>Or drop a PDF or text file, or</span>
+        <span><b>Drop a COA here</b> (PDF, text or CSV), or</span>
         <button type="button" class="linkbtn" id="pick">choose a file</button>
         <span id="attached"></span>
-        <p class="drop-note">Photos and scanned PDFs need an AI model that reads images: connect a vision model under <b>Use a local AI model</b>, or turn on <b>Read COAs with</b> under <b>Use a cloud AI model</b>.</p>
+        <p class="drop-note">Photos and scanned PDFs need one of the AI readers below.</p>
       </div>
       <form class="fetch" id="fetchForm" hidden>
         <label class="lbl" for="url">Or fetch from a COA link</label>
@@ -135,6 +143,21 @@
         </div>
         <p class="fetchnote">Opens the link in the Claude app's browser and pulls the page text in. The app asks your permission the first time.</p>
       </form>
+      <div>
+        <label class="lbl" for="coa">Or paste the COA text</label>
+        <textarea id="coa" spellcheck="false" placeholder="Paste the text of a lab COA here"></textarea>
+      </div>
+      <div class="input-go">
+      <div class="actions">
+        <button type="button" class="btn primary" id="run">Check COA</button>
+        <button type="button" class="btn" id="runLocal" hidden>Use built-in parser</button>
+        <button type="button" class="btn" id="stop" hidden>Stop</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+      <p class="how" id="how">The COA stays in your browser unless you turn on a cloud AI model.</p>
+      <div class="readers">
+        <div class="lbl">AI readers <span>(optional, for scans, photos and unusual layouts)</span></div>
       <details class="localai" id="localBox">
         <summary><span class="ltitle">Use a local AI model</span><span class="lstate" id="localState">Off</span></summary>
         <div class="localbody">
@@ -181,19 +204,13 @@
           <div class="status" id="cloudStatus" role="status" aria-live="polite"></div>
         </div>
       </details>
-      <div class="actions">
-        <button type="button" class="btn primary" id="run">Check COA</button>
-        <button type="button" class="btn" id="runLocal" hidden>Use built-in parser</button>
-        <button type="button" class="btn" id="stop" hidden>Stop</button>
       </div>
-      <div class="status" id="status" role="status" aria-live="polite"></div>
-      <p class="how" id="how"><b>How it works.</b> A parser reads the COA into a fixed set of fields. The compliance calls come from rules written in code, each tied to a statute or rule, so the same COA always gets the same verdict. You can correct any field the reader got wrong. Everything runs in your browser; nothing is uploaded, unless you choose a cloud AI in the Ask box, which sends your question and the report to that provider with your own key.</p>
     </section>
 
     <!-- REPORT -->
     <section class="panel" aria-labelledby="out-h" id="report">
       <div class="panel-head"><h2 id="out-h">Compliance report</h2><span class="eyebrow" id="source">—</span></div>
-      <div id="reportBody"><div class="empty">Load a sample or paste a COA to see the report.</div></div>
+      <div id="reportBody"><div class="empty">Pick a sample or add a COA to see its report here.</div></div>
     </section>
   </div>
 
@@ -223,16 +240,16 @@
 
   <footer class="foot">
     <span>Created by <b>Nick Lax</b></span>
-    <span>Regulatory compliance × software</span>
+    <span>Not legal advice. Check the linked rule before you act on a finding.</span>
   </footer>
 </main>
 
-<script src="src/header-art.js?v=2026-12-07"></script>
-<script src="src/core.js?v=2026-12-07"></script>
-<script src="src/rules.js?v=2026-12-07"></script>
-<script src="src/glossary.js?v=2026-12-07"></script>
-<script src="src/samples.js?v=2026-12-07"></script>
-<script src="embed/coa-card.js?v=2026-12-07"></script>
-<script src="src/app.js?v=2026-12-07"></script>
+<script src="src/header-art.js?v=2026-12-30"></script>
+<script src="src/core.js?v=2026-12-30"></script>
+<script src="src/rules.js?v=2026-12-30"></script>
+<script src="src/glossary.js?v=2026-12-30"></script>
+<script src="src/samples.js?v=2026-12-30"></script>
+<script src="embed/coa-card.js?v=2026-12-30"></script>
+<script src="src/app.js?v=2026-12-30"></script>
 </body>
 </html>
